@@ -124,6 +124,12 @@ export interface HtmlRenderOptions {
    * 粘进去只是一张普通图，figcaption 不会进「图片标注框」。
    */
   figureClass?: string
+  /**
+   * 引用块用哪个标签。
+   * 默认 `<section>`（公众号 / 头条等编辑器对 blockquote 的处理不一致）；
+   * 推特长文这类标准富文本编辑器传 `'blockquote'`。
+   */
+  quoteTag?: 'section' | 'blockquote'
   refsTitle?: string
   fnTitle?: string
 }
@@ -396,7 +402,8 @@ function renderQuote(b: Block & { t: 'quote' }, ctx: Ctx): string {
   const inner = b.children
     .map((child) => (child.t === 'p' ? renderParagraph(child.inline, ctx, true) : renderBlocks([child], ctx)))
     .join('')
-  return `<section${attr(theme.quote)}>${inner}</section>`
+  const tag = ctx.opts.quoteTag ?? 'section'
+  return `<${tag}${attr(theme.quote)}>${inner}</${tag}>`
 }
 
 function renderTable(b: Block & { t: 'table' }, ctx: Ctx): string {

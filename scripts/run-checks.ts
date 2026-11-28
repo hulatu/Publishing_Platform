@@ -42,6 +42,7 @@ const CHECKS = [
   'aiexport',
   'backup',
   'platforms',
+  'xarticle',
   'drafts',
   'review',
   'network',

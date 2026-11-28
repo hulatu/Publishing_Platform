@@ -55,6 +55,8 @@ export interface DocMeta {
   slug?: string
   series?: string[]
   draft?: boolean
+  /** 原文绝对地址（front matter 的 url / permalink / canonical），用于推特末条 */
+  url?: string
   /** front matter 里其它未被显式建模的字段，原样保留 */
   extra: Record<string, string | string[] | boolean>
 }

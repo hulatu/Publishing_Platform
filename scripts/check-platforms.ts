@@ -1,5 +1,5 @@
 /**
- * 平台渲染器回归（覆盖全部 5 个格式转换平台）
+ * 平台渲染器回归（覆盖全部 6 个格式转换平台）
  *
  * 头条号和豆瓣共用一套 HTML 渲染，只有「外链处置」按平台分叉，而这里恰好是
  * 「看不见就出错」的地方：
@@ -31,7 +31,7 @@ import { weightedLength } from '../src/core/cjk'
 const OPTS = { wechatThemeId: 'paper' }
 
 /**
- * 渲染器现在是动态 import：回归脚本先把 5 个全加载好，下面的循环保持同步写法。
+ * 渲染器现在是动态 import：回归脚本先把 6 个全加载好，下面的循环保持同步写法。
  * 脚本是 ESM（.mjs），顶层 await 可以直接用。
  */
 const renderFns = new Map<string, RenderFn>()
@@ -86,7 +86,7 @@ const nastyDoc = parseArticle({ source: NASTY, fileName: 'nasty-everything.md' }
 console.log('注册表：')
 
 const ids = convertPlatforms.map((p) => p.id)
-ok(ids.length === 5, `格式转换平台共 ${ids.length} 个（应为 5）`)
+ok(ids.length === 6, `格式转换平台共 ${ids.length} 个（应为 6）`)
 ok(new Set(ids).size === ids.length, '平台 id 无重复')
 for (const id of ['toutiao']) {
   ok(ids.includes(id), `已注册 ${id}`)
@@ -320,7 +320,7 @@ console.log(`  格式转换：${convertSorted.join(' / ')}`)
 console.log(`  内容改写：${rewriteSorted.join(' / ')}`)
 
 ok(
-  convertSorted.join(',') === '知乎,豆瓣,少数派,公众号,头条号',
+  convertSorted.join(',') === '知乎,豆瓣,少数派,公众号,头条号,推特长文',
   `格式转换组顺序正确（实际：${convertSorted.join(',')}）`,
 )
 ok(

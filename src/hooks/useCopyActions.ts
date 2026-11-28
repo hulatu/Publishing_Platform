@@ -275,7 +275,7 @@ export function useCopyActions({
         if (hidden.has(id)) continue
         const state = platformStates[id]
         if (state.status !== 'done' || !state.result) continue
-        const md = rewriteMarkdown(id, state.result)
+        const md = rewriteMarkdown(id, state.result, { sourceUrl: doc.meta.url })
         if (!md) continue
         zip.file(`ai/${REWRITE_FILE_NAMES[id]}-${slug}.md`, md)
         aiCount++

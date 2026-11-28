@@ -52,6 +52,8 @@ interface Props {
   onToggleOpenOnCopy: (on: boolean) => void
 
   onCopyPrimary: () => void
+  /** 标题与正文分离的平台（推特长文）单独复制标题 */
+  onCopyTitle?: () => void
   onCopySource: () => void
   onDownload: () => void
   onExportAll: () => void
@@ -151,6 +153,7 @@ function ConvertActions({
   currentPrepared,
   currentPublished,
   onCopyPrimary,
+  onCopyTitle,
   onMarkPublished,
 }: Props & { output: RenderOutput }) {
   const willOpen = openOnCopy && Boolean(publishTarget)
@@ -184,6 +187,15 @@ function ConvertActions({
           ) : null}
         </button>
       )}
+      {output.title && onCopyTitle ? (
+        <button
+          className="btn btn-quiet"
+          onClick={onCopyTitle}
+          title={`只复制标题：${output.title}`}
+        >
+          复制标题
+        </button>
+      ) : null}
       {currentPrepared && !currentPublished ? (
         <>
           <button className="btn" onClick={onCopyPrimary}>

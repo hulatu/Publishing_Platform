@@ -266,6 +266,9 @@ const KNOWN_KEYS = new Set([
   'series',
   'draft',
   'comments',
+  'url',
+  'permalink',
+  'canonical',
 ])
 
 function asString(v: YamlValue | undefined): string {
@@ -273,6 +276,12 @@ function asString(v: YamlValue | undefined): string {
   if (Array.isArray(v)) return v.join('、')
   if (typeof v === 'boolean') return v ? 'true' : 'false'
   return v
+}
+
+/** 只认 http(s) 绝对地址；Hugo 常见的相对 url 不猜站点域名 */
+function asAbsoluteUrl(v: YamlValue | undefined): string | undefined {
+  const s = asString(v).trim()
+  return /^https?:\/\/\S+$/i.test(s) ? s : undefined
 }
 
 function asStringArray(v: YamlValue | undefined): string[] {
@@ -331,6 +340,7 @@ export function buildMeta(
     slug: asString(data.slug).trim() || undefined,
     series: asStringArray(data.series),
     draft: typeof data.draft === 'boolean' ? data.draft : undefined,
+    url: asAbsoluteUrl(data.url) ?? asAbsoluteUrl(data.permalink) ?? asAbsoluteUrl(data.canonical),
     extra,
   }
 

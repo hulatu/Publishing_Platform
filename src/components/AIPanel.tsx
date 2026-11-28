@@ -9,6 +9,7 @@
  */
 
 import { charCount, weightedLength } from '../core/cjk'
+import { finalThread, threadCopyText, tweetCopyText } from '../core/thread'
 import type { ArticleSection } from '../core/sections'
 import { LIMITS, toneLabels, type AIState, type DigestState, type RewriteId, type RewriteTone, type TokenUsage } from '../ai/types'
 import { SectionDigestView } from './SectionDigestView'
@@ -29,6 +30,8 @@ interface Props {
   onGenerateDigest: () => void
   onCancel: () => void
   onCopy: (text: string, label: string) => void
+  /** 原文绝对地址；有值时推特末条自动附链接 */
+  sourceUrl?: string
   onEditSummary: (index: number, summary: string) => void
   onEditOneLiner: (oneLiner: string) => void
   onOpenSettings: () => void
@@ -57,7 +60,7 @@ const PLATFORM_NAME: Record<RewriteId, string> = {
  */
 const PLATFORM_SAMPLES: Record<RewriteId, string> = {
   xiaohongshu: '跑了 3000 公里，我总结了 5 条新手最容易踩的坑，第一个就是别一上来堆跑量。',
-  twitter: '跑了 3000 公里后的一点体会：最难的不是配速，是出门。1/',
+  twitter: '跑了 3000 公里后的一点体会：最难的不是配速，是出门。',
   jike: '跑了 3000 公里之后，我发现跑步最难的不是配速，是出门。',
   weibo: '跑了 3000 公里，我发现最难的不是配速，是出门。#跑步 #胡拉图说',
 }
@@ -75,6 +78,7 @@ export function AIPanel({
   onGenerateDigest,
   onCancel,
   onCopy,
+  sourceUrl,
   onEditSummary,
   onEditOneLiner,
   onOpenSettings,
@@ -82,6 +86,8 @@ export function AIPanel({
   const result = ai.result
   const running = ai.status === 'running'
   const elapsed = useElapsed(running)
+  /** 推特展示用最终文案（可能已追加原文链接），编号仍只在复制时拼 */
+  const tweets = result?.twitter ? finalThread(result.twitter.thread, sourceUrl) : []
 
   return (
     <div className="ai-panel">
@@ -244,13 +250,13 @@ export function AIPanel({
               <div className="ai-result">
                 <div className="ai-result-head">
                   <span className="ai-result-title">Thread</span>
-                  <span className="thread-len">{result.twitter.thread.length} 条</span>
+                  <span className="thread-len">{tweets.length} 条</span>
                 </div>
-                {result.twitter.thread.map((t, i) => (
+                {tweets.map((t, i) => (
                   <div key={i} className="thread-item">
                     <div className="thread-head">
                       <span className="thread-no">
-                        {i + 1}/{result.twitter!.thread.length}
+                        {i + 1}/{tweets.length}
                       </span>
                       <LenBadge value={weightedLength(t)} limit={LIMITS.twitterWeighted} unit="加权" />
                     </div>
@@ -258,7 +264,7 @@ export function AIPanel({
                     <div className="mt-2">
                       <button
                         className="btn btn-sm"
-                        onClick={() => onCopy(`${i + 1}/${result.twitter!.thread.length} ${t}`, `第 ${i + 1} 条`)}
+                        onClick={() => onCopy(tweetCopyText(t, i, tweets.length), `第 ${i + 1} 条`)}
                       >
                         复制这一条
                       </button>
@@ -269,15 +275,17 @@ export function AIPanel({
                   <button
                     className="btn btn-sm btn-primary"
                     onClick={() =>
-                      onCopy(
-                        result.twitter!.thread.map((t, i) => `${i + 1}/${result.twitter!.thread.length} ${t}`).join('\n\n'),
-                        '完整 thread',
-                      )
+                      onCopy(threadCopyText(result.twitter!.thread, { numbered: true, sourceUrl }), '完整 thread')
                     }
                   >
                     复制完整 thread（带编号）
                   </button>
-                  <button className="btn btn-sm" onClick={() => onCopy(result.twitter!.thread.join('\n\n'), 'thread 纯文本')}>
+                  <button
+                    className="btn btn-sm"
+                    onClick={() =>
+                      onCopy(threadCopyText(result.twitter!.thread, { numbered: false, sourceUrl }), 'thread 纯文本')
+                    }
+                  >
                     复制纯文本（不带编号）
                   </button>
                 </div>

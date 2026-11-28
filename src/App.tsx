@@ -35,6 +35,7 @@ import {
   type RenderOutput,
 } from './renderers'
 import { loadHidden, saveHidden, sortByWidth } from './core/platform-visibility'
+import { threadCopyText } from './core/thread'
 import { isMarkdownFile } from './core/local-assets'
 import { ThemePicker } from './components/ThemePicker'
 import { PreviewStage, type PreviewSize } from './components/PreviewStage'
@@ -899,9 +900,7 @@ export default function App() {
     }
     if (platform === 'twitter' && result.twitter) {
       return {
-        text: result.twitter.thread
-          .map((t, i) => `${i + 1}/${result.twitter!.thread.length} ${t}`)
-          .join('\n\n'),
+        text: threadCopyText(result.twitter.thread, { numbered: true, sourceUrl: doc?.meta.url }),
         label: '完整 thread',
       }
     }
@@ -915,7 +914,7 @@ export default function App() {
       }
     }
     return null
-  }, [currentAI.result, platform])
+  }, [currentAI.result, platform, doc?.meta.url])
 
   const currentGenerated =
     kind === 'convert'
@@ -1550,6 +1549,7 @@ export default function App() {
                         onGenerateDigest={generateDigest}
                         onCancel={cancelGenerate}
                         onCopy={copyPlainText}
+                        sourceUrl={doc?.meta.url}
                         onEditSummary={editSummary}
                         onEditOneLiner={editOneLiner}
                         onOpenSettings={() => setSheet('settings')}
@@ -1604,6 +1604,7 @@ export default function App() {
                 saveOpenOnCopy(on)
               }}
               onCopyPrimary={doCopyPrimary}
+              onCopyTitle={output?.title ? () => void copyTextOnly(output.title!, '标题') : undefined}
               onCopySource={doCopySource}
               onDownload={doDownload}
               onExportAll={() => void doExportAllPlatforms()}

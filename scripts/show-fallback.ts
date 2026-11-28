@@ -5,6 +5,7 @@ import { parseArticle } from '../src/core/parse'
 import { splitSections } from '../src/core/sections'
 import { buildAllFromDigest, localDigest } from '../src/ai/fallback'
 import { charCount, weightedLength } from '../src/core/cjk'
+import { tweetCopyText } from '../src/core/thread'
 import { POSTS } from './posts-dir'
 
 const file = process.argv[2] ?? '三类财富杠杆.md'
@@ -35,8 +36,8 @@ if (out.xhs) {
 if (out.twitter) {
   console.log(`\n【推特】${out.twitter.thread.length} 条`)
   out.twitter.thread.forEach((t, i) => {
-    console.log(`\n--- ${i + 1}/${out.twitter!.thread.length} (${weightedLength(t)}/280 加权) ---`)
-    console.log(t)
+    console.log(`\n--- (${weightedLength(t)}/280 加权) ---`)
+    console.log(tweetCopyText(t, i, out.twitter!.thread.length))
   })
 }
 

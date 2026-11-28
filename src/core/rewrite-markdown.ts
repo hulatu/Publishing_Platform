@@ -9,6 +9,7 @@
  */
 
 import type { AIResultSet, RewriteId } from '../ai/types'
+import { threadCopyText } from './thread'
 
 /** zip 里的短平台名；不要带 `/` 等路径字符 */
 export const REWRITE_FILE_NAMES: Record<RewriteId, string> = {
@@ -22,7 +23,11 @@ function lines(parts: string[]): string {
   return parts.map((s) => s.trim()).filter(Boolean).join('\n\n') + '\n'
 }
 
-export function rewriteMarkdown(id: RewriteId, result: AIResultSet): string | null {
+export function rewriteMarkdown(
+  id: RewriteId,
+  result: AIResultSet,
+  opts: { sourceUrl?: string } = {},
+): string | null {
   switch (id) {
     case 'xiaohongshu': {
       const x = result.xhs
@@ -33,10 +38,9 @@ export function rewriteMarkdown(id: RewriteId, result: AIResultSet): string | nu
     case 'twitter': {
       const t = result.twitter
       if (!t || t.thread.length === 0) return null
-      const n = t.thread.length
       return lines([
         '# 推特 thread',
-        ...t.thread.map((text, i) => `${i + 1}/${n} ${text.trim()}`),
+        threadCopyText(t.thread, { numbered: true, sourceUrl: opts.sourceUrl }),
       ])
     }
     case 'jike': {

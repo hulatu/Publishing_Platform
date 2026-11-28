@@ -25,6 +25,7 @@ const MONOGRAM: Record<string, string> = {
   wechat: '公',
   douban: '豆',
   toutiao: '头',
+  xarticle: 'X',
   xiaohongshu: '小',
   twitter: '推',
   jike: '即',

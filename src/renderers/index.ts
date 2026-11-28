@@ -25,6 +25,8 @@ export interface ExtraList {
 }
 
 export interface RenderOutput {
+  /** 需要单独粘贴的标题（推特长文这类标题栏与正文分离的平台） */
+  title?: string
   /** 主产物：直接可复制 / 下载的文本 */
   primary: string
   /** 富文本 HTML（有则可走「复制富文本」） */
@@ -115,6 +117,14 @@ export const convertPlatforms: ConvertPlatform[] = [
     hint: '富文本',
     limits: '外链清除 · 代码块清洗',
     load: () => import('./cn-blogs').then((m) => m.renderToutiao),
+  },
+  {
+    id: 'xarticle',
+    name: '推特长文',
+    kind: 'convert',
+    hint: 'H1 标题 · 首图封面 · 块位配图',
+    limits: '仅存草稿 · 表格需转图',
+    load: () => import('./x-article').then((m) => m.renderXArticle),
   },
 ]
 

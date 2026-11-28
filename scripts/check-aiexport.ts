@@ -28,6 +28,17 @@ const twitter = rewriteMarkdown('twitter', all)
 ok(Boolean(twitter?.includes('1/2 第一条')), '推特 thread 带 1/n 编号')
 ok(Boolean(twitter?.includes('2/2 第二条')), '推特 thread 第二条编号正确')
 
+const sourceUrl = 'https://hulatu.com/posts/thread/'
+const twitterWithUrl = rewriteMarkdown('twitter', all, { sourceUrl })
+ok(Boolean(twitterWithUrl?.includes(`2/2 第二条\n\n${sourceUrl}`)), '推特末条自动附原文链接')
+ok(Boolean(twitterWithUrl?.includes('1/2 第一条')), '附链接后编号仍然正确')
+
+const twitterWithRelative = rewriteMarkdown('twitter', all, { sourceUrl: '/posts/thread/' })
+ok(
+  Boolean(twitterWithRelative && !twitterWithRelative.includes('/posts/thread/')),
+  '相对路径不当链接追加',
+)
+
 ok(Boolean(rewriteMarkdown('jike', all)?.includes('即刻正文')), '即刻正文保留')
 ok(Boolean(rewriteMarkdown('weibo', all)?.includes('#写作#')), '微博保留话题')
 

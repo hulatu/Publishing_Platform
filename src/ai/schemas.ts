@@ -9,6 +9,7 @@
  */
 
 import { charCount, countEmoji, findBlacklisted, truncateByChars, truncateByWeight, weightedLength } from '../core/cjk'
+import { findThreadMeta } from '../core/thread'
 import type { ArticleSection } from '../core/sections'
 import { LIMITS, type AIResultSet, type DigestSet, type RewriteId, type SectionDigest } from './types'
 
@@ -288,7 +289,9 @@ function validateTwitter(data: AIResultSet, errors: string[]): void {
   if (!data.twitter) return
   const { thread } = data.twitter
   if (thread.length === 0) errors.push('twitter.thread 为空')
-  if (thread.length > 12) errors.push(`twitter.thread 有 ${thread.length} 条，太多了，请控制在 3–8 条`)
+  else if (thread.length < 3 || thread.length > 8) {
+    errors.push(`twitter.thread 有 ${thread.length} 条，请控制在 3–8 条`)
+  }
   thread.forEach((t, i) => {
     const w = weightedLength(t)
     if (w > LIMITS.twitterWeighted) {
@@ -300,6 +303,8 @@ function validateTwitter(data: AIResultSet, errors: string[]): void {
   })
   const bad = findBlacklisted(thread.join(''))
   if (bad.length) errors.push(`twitter 里出现了营销腔词汇：${bad.join('、')}`)
+  const meta = findThreadMeta(thread)
+  if (meta.length) errors.push(`twitter 里出现了元话语：${meta.join('、')}（直接写内容，不要引导读者翻页或求关注）`)
 }
 
 function validateJike(data: AIResultSet, errors: string[]): void {

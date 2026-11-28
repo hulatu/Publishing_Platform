@@ -25,6 +25,7 @@ export const PUBLISH_URLS: Record<string, PublishTarget> = {
   toutiao: { url: 'https://mp.toutiao.com/profile_v4/graphic/publish' },
   xiaohongshu: { url: 'https://creator.xiaohongshu.com/publish/publish' },
   twitter: { url: 'https://x.com/compose/post' },
+  xarticle: { url: 'https://x.com/compose/articles', note: '需 X Premium；只存草稿' },
   jike: { url: 'https://web.okjike.com/', note: '首页点「发布」' },
   weibo: { url: 'https://weibo.com/', note: '首页顶部的发布框' },
 }
