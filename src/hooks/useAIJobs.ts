@@ -244,7 +244,7 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
     }
   }, [doc, platform, startJob, ensureDigest, runOnePlatform, failJob, toast])
 
-  /** 生成四个平台 */
+  /** 生成全部改写平台 */
   const generateAll = useCallback(async () => {
     if (!doc) return
     const controller = startJob()
@@ -253,7 +253,7 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
       const dg = await ensureDigest(controller)
       if (!dg) return
 
-      // 并发 2。四个平台串行是 4 × 30s ≈ 2 分钟，并发能砍掉一半；
+      // 并发 2。改写平台串行是 4 × 30s ≈ 2 分钟，并发能砍掉一半；
       // 但不敢开满 —— 同一个 Key 同时打四个请求很容易撞限流。
       // 一旦有人撞上 429，剩下的立刻退回串行，别把「限流」打成「封禁」。
       const queue = [...rewriteIds]

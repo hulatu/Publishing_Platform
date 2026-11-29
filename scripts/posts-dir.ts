@@ -1,7 +1,7 @@
 /**
  * 文章目录解析。
  *
- * 本地跑回归时默认读 Hugo 博客的真实文章（109 篇，覆盖面最好）；
+ * 本地跑回归时默认读 Hugo 博客的全部真实文章（覆盖面最好）；
  * CI 里没有那台机器的路径，所以工作流把 POSTS_DIR 指向仓库内的 scripts/fixtures。
  */
 import { existsSync } from 'node:fs'

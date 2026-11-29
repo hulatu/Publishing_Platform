@@ -354,7 +354,7 @@ function ToolsMenu({
               onGenerateAll()
             }}
           >
-            <span>四个平台一起生成</span>
+            <span>批量生成改写平台</span>
           </button>
         ) : null}
 

@@ -233,7 +233,7 @@ export function buildPlatformFromDigest(platform: RewriteId, digest: DigestSet, 
   return { weibo: buildWeibo(digest, doc) }
 }
 
-/** 四个平台一起（兼容旧调用） */
+/** 全部改写平台一起（兼容旧调用） */
 export function buildAllFromDigest(digest: DigestSet, doc: Doc): AIResultSet {
   return {
     ...buildPlatformFromDigest('xiaohongshu', digest, doc),
