@@ -206,7 +206,7 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
       })
 
       if (controller.signal.aborted) {
-        // 「重新生成」跑到一半点停止，原来的那版不该跟着消失
+        // 「重新生成」跑到一半点停止，上一版不该跟着消失
         if (isUserAbort(controller)) setOnePlatform(id, prev)
         return null
       }

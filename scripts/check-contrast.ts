@@ -227,7 +227,7 @@ for (const selector of READ_COLUMN) {
  * 唯一的例外是 8px —— 那是折叠箭头 ▶ 的字形尺寸，属于图标不属于字号。
  *
  * 单位是 rem：px 会让浏览器「默认字号」设置失效，而这是个读长文、改长文的工具，
- * 系统字号被调大的用户应当能受益。默认根字号 16px 下与原来的 px 值一致。
+ * 系统字号被调大的用户应当能受益。默认根字号 16px 下与设计稿的 px 值一致。
  */
 const ROOT_PX = 16
 const FS_SCALE: Record<string, number> = {
