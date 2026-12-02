@@ -8,6 +8,4 @@ compatibility_date = "2026-01-01"
 
 # 这里只有一条 Function：functions/api/img.ts（图片代理 + 防盗链探测）。
 # 它不需要任何绑定或环境变量 —— 白名单写在代码里的 ALLOWED_HOSTS。
-#
-# 早先这里还有 R2 图床上传的配置（IMAGES 绑定 + UPLOAD_TOKEN）。那套已经删了：
 # 图片归作者自己的图床管，这个工具只读 md 里的链接，不接管上传。

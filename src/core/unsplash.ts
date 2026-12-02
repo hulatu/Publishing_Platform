@@ -1,19 +1,9 @@
 /**
  * Unsplash 封面图
  *
- * 为什么前端直连、不做中转：
- * `api.unsplash.com` 和 `images.unsplash.com` 都返回 `access-control-allow-origin: *`，
- * 浏览器可以直接调，也能 fetch 成 Blob 一键下载。这和本项目「没有服务器、
- * Key 只存在本机」的定位一致 —— 加一层代理反而要求使用者先去部署。
- *
- * 额度是真的紧：demo 应用 **50 次/小时**，每次搜索算 1 次（生产应用 1000 次，
- * 要单独申请）。所以响应头里的 `X-RateLimit-Remaining` 必须显示出来：
- * 用户连点几次「换一批」就到顶了，得让他看见还剩多少，而不是对着一个
- * 莫名其妙的错误发呆。
- *
- * 署名是硬要求，不是礼貌。Unsplash 的 API 条款要求展示摄影师名字并链回图片页，
- * 每次「下载」还要先打一次 `download_location` 上报。少了这些，应用会被撤销 Key。
- * 所以这里的下载是「先上报，再取字节」，顺序不能反。
+ * 前端直连：两个域名都允许跨域，Key 只存本机；加代理反而要求用户部署。
+ * demo 额度 50 次/小时，必须显示 X-RateLimit-Remaining。署名和 download_location
+ * 上报是 API 条款要求，顺序是先上报再取图。
  */
 
 import { downloadBlob } from '../cards/export'

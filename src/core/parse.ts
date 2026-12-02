@@ -153,19 +153,13 @@ md.renderer.rules.image = (tokens: any[], idx: number, options: any, env: any, s
 /* 预处理：处理无法安全进入 IR 的裸 HTML                                 */
 /* ------------------------------------------------------------------ */
 
-/**
- * 清洗裸 HTML 的实现搬到 sanitize.ts（预览层要复用其中的 safeUrl）。
- * 这里保留同名导出，避免调用方跟着改。
- */
-export { sanitizeHtml } from './sanitize'
-
 export interface PreprocessResult {
   src: string
   warnings: string[]
 }
 
 /** 预处理正文：iframe 降级为链接文本，script/style 移除 */
-export function preprocess(src: string): PreprocessResult {
+function preprocess(src: string): PreprocessResult {
   const warnings: string[] = []
   let out = src
 

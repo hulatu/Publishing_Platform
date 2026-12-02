@@ -200,21 +200,6 @@ function Studio() {
       .then((src) => setDoc(parseArticle({ source: src, fileName: 'fixture-long.md' })))
   }, [])
 
-  // ?drag=1：模拟把第 4 张卡拖到第 1 位，用来验证排序与页码重算
-  useEffect(() => {
-    if (!doc || new URLSearchParams(location.search).get('drag') !== '1') return
-    const t = setTimeout(() => {
-      const items = document.querySelectorAll<HTMLElement>('.card-item')
-      if (items.length < 4) return
-      const dt = new DataTransfer()
-      items[3].dispatchEvent(new DragEvent('dragstart', { bubbles: true, dataTransfer: dt }))
-      items[0].dispatchEvent(new DragEvent('dragover', { bubbles: true, dataTransfer: dt }))
-      items[0].dispatchEvent(new DragEvent('drop', { bubbles: true, dataTransfer: dt }))
-      items[3].dispatchEvent(new DragEvent('dragend', { bubbles: true, dataTransfer: dt }))
-    }, 300)
-    return () => clearTimeout(t)
-  }, [doc])
-
   if (!doc) return <div style={{ padding: 40 }}>加载中…</div>
   const sections = splitSections(doc)
 
@@ -239,7 +224,6 @@ function Studio() {
 
 const params = new URLSearchParams(location.search)
 const root = createRoot(document.getElementById('root')!)
-// 只有 3:4 一种比例了；旧的 ?allformats / ?fmt 参数不再生效
 const formats: CardFormatId[] = ['3:4']
 
 root.render(

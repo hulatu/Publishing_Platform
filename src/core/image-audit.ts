@@ -1,29 +1,9 @@
 /**
  * 图片体检
  *
- * 为什么需要它：正文里的图挂掉是**静默**的。公众号粘过去裂一张，编辑器不报错；
- * 知乎转存失败，也就是那张图没了。等到读者看见的时候已经发出去了。
- *
- * 这里只查四件「查得准」的事，不猜：
- *
- * 1. **能不能取到** —— `new Image()` 加载，失败就是 404 / 域名挂了。
- *    这条路不受 CORS 限制，是唯一能可靠判断「图还在不在」的浏览器手段。
- *
- * 2. **别的站引用会不会被拒** —— 走 `/api/img?probe=1`，由 Worker 带一个
- *    第三方 Referer 去取。浏览器自己做不到这件事：`referrerPolicy` 只能选
- *    no-referrer / same-origin / origin，改不成 `mp.weixin.qq.com`。
- *    实测过：R2 上开了 Hotlink Protection 时，不带 Referer 是 200、带第三方
- *    Referer 是 403 —— 而这个差别决定了「粘到公众号会不会裂」。
- *
- * 3. **体积** —— 超过 2 MB 的图，公众号转存和手机端加载都容易出问题。
- *
- * 4. **真实格式** —— URL 写 `.webp`、内容其实是 JPEG 这种事真的会发生
- *    （本机实测 53 张全中）。浏览器不看扩展名，但打包下载、传别的平台会看。
- *
- * 刻意**不**做的事：
- * - 不猜平台的精确体积上限。除了公众号那条 2 MB，别的平台没有公开且稳定的数字，
- *   编一个出来只会让人以为查得比实际准。
- * - 不下「必须改」的结论。查出问题、说清依据，改不改由人定。
+ * 正文图挂掉是静默的，所以只查四件查得准的事：能否加载（new Image）、
+ * 第三方 Referer 下会不会 403（/api/img?probe=1）、体积（>2MB 提示）、
+ * 真实格式（扩展名会骗人）。不猜平台上限，也不下「必须改」的结论。
  */
 
 import { formatBytes } from './num'
@@ -336,7 +316,7 @@ const PROXY = '/api/img?u='
  * 加参数只是绕开缓存键，R2 和常见图床都忽略 query，取到的还是同一张图。
  * 只在失败时加，正常路径不多花一个字节。
  */
-export function measureImage(src: string, timeoutMs = 15000): Promise<{ loaded: boolean; width?: number; height?: number }> {
+function measureImage(src: string, timeoutMs = 15000): Promise<{ loaded: boolean; width?: number; height?: number }> {
   return attemptLoad(src, timeoutMs).then((r) => {
     if (r.loaded || src.startsWith('data:')) return r
     return attemptLoad(bustCache(src), timeoutMs)
@@ -380,7 +360,7 @@ export type ProbeResult =
  * 返回 `{status: 403}` 就是防盗链；`no-proxy` 表示 Functions 没部署
  * （本地 `npm run dev` 就是这个情况）—— 那属于「没查到」，不是「查出问题」。
  */
-export async function probeImage(src: string, timeoutMs = 15000): Promise<ProbeResult> {
+async function probeImage(src: string, timeoutMs = 15000): Promise<ProbeResult> {
   const ctrl = new AbortController()
   const timer = setTimeout(() => ctrl.abort(new DOMException('timeout', 'TimeoutError')), timeoutMs)
   try {

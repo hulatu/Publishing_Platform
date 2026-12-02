@@ -7,9 +7,8 @@
  * 3. validate*   —— 按平台硬上限、结构与语气逐项检查，产出人可读的错误列表，用于带错误重试
  * 4. repair*     —— 重试仍失败时清理格式并守平台上限，保证永远有可用输出
  *
- * 注意：只恢复平台发布侧的字数上限（小红书 20 / 1000、微博 140、即刻 500、
- * 推特单条 280 加权）。摘要和 oneLiner 这类写作建议继续不设上限。
- * 推特超长不截断，先拆成多条 thread。
+ * 平台发布侧有字数上限（小红书 20 / 1000、微博 140、即刻 500、推特单条 280 加权）；
+ * 摘要和 oneLiner 这类写作建议不设上限。推特超长不截断，先拆成多条 thread。
  */
 
 import {
@@ -35,7 +34,7 @@ export interface ParseResult {
 }
 
 /** 去掉 markdown 代码围栏，取出最外层的 JSON 对象 */
-export function extractJsonText(raw: string): string {
+function extractJsonText(raw: string): string {
   let s = raw.trim()
 
   const fence = /^```(?:json)?\s*([\s\S]*?)\s*```$/i.exec(s)
@@ -86,13 +85,13 @@ const SHELL_OPENERS = [
   /^(综上|总体|总而言之|总的来说|由此可见|不难看出)/,
 ]
 
-export function looksLikeShell(text: string): boolean {
+function looksLikeShell(text: string): boolean {
   const s = text.trim().replace(/^[「『"']/, '')
   return SHELL_OPENERS.some((re) => re.test(s))
 }
 
 /** 把模型输出收敛成 DigestSet；heading 一律以原文为准，不信模型 */
-export function normalizeDigest(input: unknown, sections: ArticleSection[]): DigestSet {
+function normalizeDigest(input: unknown, sections: ArticleSection[]): DigestSet {
   const byIndex = new Map<number, string>()
   let oneLiner = ''
 
@@ -178,7 +177,7 @@ export function parseDigestJson(raw: string, sections: ArticleSection[]): { data
 /* ------------------------------------------------------------------ */
 
 /** 把任意形状的数据收敛成 AIResultSet，缺的字段直接不出现 */
-export function normalizeSet(input: unknown): AIResultSet {
+function normalizeSet(input: unknown): AIResultSet {
   const out: AIResultSet = {}
   if (!input || typeof input !== 'object') return out
   const obj = input as Record<string, unknown>

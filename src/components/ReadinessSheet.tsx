@@ -4,8 +4,7 @@
  * 一篇文章发布前要看的东西都在这里：标题 / 正文 / 合规 / 素材是清单，
  * 转换统计、平台提示、格式说明、外链与文末这类附加产物按块列在下面。
  *
- * 主界面只留预览工具栏里的一个小 chip —— 预览区上方不再长期占一行
- * 「全内联样式 · 正文 224 字」，需要数字时再打开这面板。
+ * 主界面只留预览工具栏里的一个小 chip，需要数字时再打开这面板。
  */
 
 import { Modal } from './Modal'
@@ -37,7 +36,7 @@ interface Props {
   title: string
   platformName: string
   items: ReadinessItem[]
-  /** 当前平台一句话定位，原来挂在主标题下面 */
+  /** 当前平台一句话定位 */
   hint?: string
   /** 平台硬限制，和 hint 一起收进面板 */
   limits?: string
@@ -47,7 +46,7 @@ interface Props {
   notices?: NoticeItem[]
   /** 中性转换说明：不是问题，只是「做了什么」 */
   notes?: string[]
-  /** 解析阶段的提示，原来在操作条里 */
+  /** 解析阶段的提示 */
   parseWarnings?: string[]
   /** 附加产物：文末、参考链接、话题标签等 */
   extras?: { title: string; items: string[] }[]

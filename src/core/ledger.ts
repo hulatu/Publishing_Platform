@@ -75,9 +75,6 @@ function lastAt(store: Store, key: string): string {
 /**
  * 写入。配额不足时淘汰最久没动过的一篇再试 ——
  * 和草稿箱同策略：宁可丢最旧的历史，也不能让「标记已发」静默失效。
- *
- * 以前这里是 try/catch 一吞了事，于是存储满之后每一次标记都失败、
- * 界面上却照样显示「已记为已发」，刷新一次全没了。
  */
 function writeStore(store: Store): boolean {
   for (let attempt = 0; attempt <= 8; attempt++) {
@@ -123,7 +120,7 @@ export function readAllLedgers(): Record<string, ArticleLedger> {
 }
 
 /** 写入或删除一条记录；record 为 null 表示取消标记 */
-export function setRecord(key: string, platformId: string, record: PlatformRecord | null): LedgerWrite {
+function setRecord(key: string, platformId: string, record: PlatformRecord | null): LedgerWrite {
   const store = readStore()
   const next: ArticleLedger = { ...(store[key] ?? {}) }
 

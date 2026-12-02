@@ -1,18 +1,9 @@
 /**
  * IR → 带 inline style 的 HTML
  *
- * 这套引擎同时服务公众号和豆瓣，靠 options 区分行为：
- * - 公众号：linkMode='refs'（外链全部抽到文末编号表）、useHeadingTags=false
- *   （用 <section> 而非 <h2>，绕开微信编辑器对标题标签的默认样式）
- * - 豆瓣：linkMode='inline'（保留 <a>）、useHeadingTags=true
- *
- * 公众号的硬约束（每一条都对应一个真实的踩坑）：
- * 1. 不能用 <pre> —— 微信移动端不支持横向滚动，overflow-x 会被剥离导致代码被截断
- * 2. 不能写 class / id / <style> —— 微信编辑器会整体剥离
- * 3. 不能预置 data-src —— 微信自己会写回，预置会被当懒加载占位导致图不显示
- * 4. 间距必须四值显式 margin —— 只写 margin-bottom 会与微信默认 p margin 叠加
- * 5. 外链 <a> 在未认证号正文里整体失效 —— 所以抽成文末参考链接
- * 6. HTML 越小粘得越快 —— 全局样式挂外层 <section> 靠继承，段落只写差异
+ * 同时服务公众号（外链抽文末、标题用 section）和豆瓣（保留 <a>、用标题标签）。
+ * 微信硬约束：不用 <pre>、不写 class/id/style、不预置 data-src、间距四值显式、
+ * 外链抽文末、全局样式挂外层 section 靠继承。
  */
 
 import type { Align, Block, ImageRef, Inline, LinkRef } from './ir'

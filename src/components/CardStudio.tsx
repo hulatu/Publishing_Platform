@@ -110,7 +110,7 @@ export function CardStudio({
   const [copying, setCopying] = useState(false)
   const [progress, setProgress] = useState('')
   const [addOpen, setAddOpen] = useState(false)
-  /** 卡片只保留 3:4（小红书竖图）；其它比例不常用，不再提供切换 */
+  /** 卡片目前只支持 3:4（小红书竖图） */
   const format: CardFormatId = '3:4'
   /** 排版设置是否同步到全部卡片（文字内容不受影响） */
   const [applyAll, setApplyAll] = useState(false)
@@ -241,7 +241,7 @@ export function CardStudio({
     return () => clearTimeout(t)
   }, [confirmRemoveId])
 
-  // 加卡菜单：Esc 关闭，点外面也关闭（不再只靠 mouseleave）
+  // 加卡菜单：Esc 或点击外部关闭
   useEffect(() => {
     if (!addOpen) return
     const onKey = (e: KeyboardEvent) => {

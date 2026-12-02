@@ -468,7 +468,7 @@ function asTimeout(err: unknown, guard: TimeoutGuard): unknown {
 /* BYOK Provider                                                       */
 /* ------------------------------------------------------------------ */
 
-export function createByokProvider(settings: ByokSettings): AIProvider {
+function createByokProvider(settings: ByokSettings): AIProvider {
   return {
     id: 'byok',
     label: settings.model || '自带 Key',
@@ -705,7 +705,7 @@ export async function fetchCloudModels(): Promise<{ id: string; name: string }[]
   }
 }
 
-export function createCloudProvider(modelId: string): AIProvider {
+function createCloudProvider(modelId: string): AIProvider {
   return {
     id: 'cloud',
     label: 'WorkBuddy 云服务（免密钥）',

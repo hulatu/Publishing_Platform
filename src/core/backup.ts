@@ -1,19 +1,8 @@
 /**
- * 本地数据的整包备份
+ * 本地数据整包备份
  *
- * 这个工具没有后端：草稿、发布台账、公众号文末模板、Key、界面偏好全在
- * 这一台浏览器里。浏览器清一次缓存、换一台电脑、开个无痕窗口，这些就都没了 ——
- * 而草稿里躺着的是花过 token 生成的文案。
- *
- * 所以给一个「导出成一个 JSON / 从 JSON 恢复」的口子。几个取舍：
- * - 按 key 前缀收，而不是写死一张清单：新增存储项时不用回来改这里，
- *   漏改的代价是「备份里少了新数据」，比「备份里有别人的数据」糟得多。
- * - 默认不导出 Key：备份文件常被放进网盘或发给自己，带 Key 等于把额度交出去；
- *   换机要 Key 时在设置里显式勾选「包含 API Key」，UI 同时提示别分享。
- * - 恢复只写不删：文件里没有的项保持原样，避免「导入一份旧备份顺手清掉新草稿」。
- * - 导入前先预览项数和是否含密钥，确认后才写。
- * - 不校验内容结构，只校验外层信封。各模块自己读的时候本来就做了防御
- *   （解析失败就当空），没必要在这里再实现一遍。
+ * 没有后端，草稿、台账、文末模板、Key、界面偏好都在这一台浏览器里。
+ * 取舍：按 key 前缀收、默认不导 Key、恢复只写不删、导入前预览、只校验外层信封。
  */
 
 import { formatBytes } from './num'
@@ -21,12 +10,12 @@ import { formatBytes } from './num'
 const APP = 'article-dispatch'
 const VERSION = 1
 
-/** 本项目用到的两个命名空间。`dispatch.` 是早期 AI 相关模块留下来的 */
+/** 本项目用到的两个命名空间。`dispatch.` 是早期模块写入的键，兼容保留，勿删 */
 const PREFIXES = ['ad.', 'dispatch.']
 /** 读写探针，不该进备份 */
 const SKIP = new Set(['ad.recovery-probe'])
 /** 默认不进备份的密钥；要换机时由用户显式勾选「包含 Key」 */
-export const SECRET_KEYS = new Set(['dispatch.byok.v1', 'dispatch.unsplash.v1'])
+const SECRET_KEYS = new Set(['dispatch.byok.v1', 'dispatch.unsplash.v1'])
 
 export interface Backup {
   app: string

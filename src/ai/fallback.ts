@@ -233,13 +233,3 @@ export function buildPlatformFromDigest(platform: RewriteId, digest: DigestSet, 
   if (platform === 'jike') return { jike: buildJike(digest) }
   return { weibo: buildWeibo(digest, doc) }
 }
-
-/** 全部改写平台一起（兼容旧调用） */
-export function buildAllFromDigest(digest: DigestSet, doc: Doc): AIResultSet {
-  return {
-    ...buildPlatformFromDigest('xiaohongshu', digest, doc),
-    ...buildPlatformFromDigest('twitter', digest, doc),
-    ...buildPlatformFromDigest('jike', digest, doc),
-    ...buildPlatformFromDigest('weibo', digest, doc),
-  }
-}

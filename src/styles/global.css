@@ -823,128 +823,6 @@ select {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-
-/* ---------- 导入区 ---------- */
-
-.dropzone {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  /* 它是个 <button>：按钮默认按内容收缩，这里要撑满侧栏宽度 */
-  width: 100%;
-  font: inherit;
-  color: inherit;
-  text-align: center;
-  padding: var(--space-5) var(--space-3) var(--space-5);
-  border: 1px dashed var(--line-strong);
-  border-radius: var(--radius);
-  background: var(--panel);
-  cursor: pointer;
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
-    transform var(--dur) var(--ease);
-}
-
-@media (hover: hover) {
-  .dropzone:hover {
-    border-color: var(--accent-line);
-    background: var(--accent-soft);
-  }
-}
-
-.dropzone.over {
-  border-color: var(--accent);
-  background: var(--accent-soft);
-  transform: scale(0.985);
-}
-
-.dropzone-icon {
-  color: var(--ink-muted);
-  margin-bottom: var(--space-1);
-  transition: color var(--dur) var(--ease), transform var(--dur) var(--ease);
-  display: flex;
-}
-
-@media (hover: hover) {
-  .dropzone:hover .dropzone-icon {
-    color: var(--accent);
-    transform: translateY(-1px);
-  }
-}
-
-.dropzone-main {
-  font-size: var(--fs-sm);
-  color: var(--ink-soft);
-}
-
-.dropzone-hint {
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-}
-
-.paste-toggle {
-  margin-top: var(--space-2);
-  width: 100%;
-  padding: var(--space-2) 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--panel);
-  font-size: var(--fs-sm);
-  color: var(--ink-soft);
-  transition: color var(--dur) var(--ease), background var(--dur) var(--ease);
-}
-
-@media (hover: hover) {
-  .paste-toggle:hover {
-    color: var(--accent);
-    background: var(--accent-soft);
-  }
-}
-
-/* 导入的两个入口并排成一行，地位对等 */
-.import-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
-.import-actions .paste-toggle {
-  margin-top: 0;
-}
-
-.paste-wrap {
-  animation: slide-down var(--dur-slow) var(--ease-out) both;
-}
-
-.paste-area {
-  margin-top: var(--space-2);
-  width: 100%;
-  min-height: 140px;
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  line-height: 1.7;
-  resize: vertical;
-  background: var(--panel);
-  transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
-}
-
-/* 聚焦态只做「暖一档」的辅助提示；可见焦点环交给全局 :focus-visible。
-   这里原来写过 outline: none，等于把键盘用户唯一的焦点指示也关掉了。 */
-.paste-area:focus {
-  border-color: var(--accent-line);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
-.paste-actions {
-  display: flex;
-  gap: var(--space-2);
-  margin-top: var(--space-2);
-}
-
 /* ---------- 文章信息（可折叠） ---------- */
 
 .meta-embed {
@@ -1267,15 +1145,6 @@ select {
   font-weight: 600;
 }
 
-/* ---------- 左栏附加选项 ---------- */
-
-.side-options {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-}
-
 /* ==========================================================================
    中栏：正文编辑器
 
@@ -1556,8 +1425,7 @@ select {
 }
 
 @media (max-width: 420px) {
-  .main-head .check-chip-label,
-  .main-head .main-meta {
+  .main-head .check-chip-label {
     display: none;
   }
 }
@@ -1664,15 +1532,6 @@ select {
   color: var(--ink-soft);
 }
 
-.preview-toolbar-meta {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-}
-
 .preview-toolbar-actions {
   display: flex;
   align-items: center;
@@ -1752,7 +1611,7 @@ select {
   }
 }
 
-/* 窄屏放不下「已发布 0/11」，换成和侧栏同一个 ✓ 符号 + 数字；
+/* 窄屏放不下「已发布 0/10」，换成和侧栏同一个 ✓ 符号 + 数字；
    读屏名称由按钮的 aria-label 给全，不受这里显隐影响。 */
 .publish-chip-count-mark {
   display: none;
@@ -2075,12 +1934,6 @@ select {
   overflow: hidden;
 }
 
-.details-inline {
-  margin: 0;
-  max-width: 360px;
-  border-color: var(--line);
-}
-
 .details summary {
   display: flex;
   align-items: center;
@@ -2117,18 +1970,6 @@ select {
 
 .details[open] summary::before {
   transform: rotate(90deg);
-}
-
-.details-body {
-  padding: var(--space-2) var(--space-3) var(--space-3);
-  font-size: var(--fs-xs);
-  font-family: var(--font-mono);
-  line-height: 1.85;
-  color: var(--ink-muted);
-  max-height: 240px;
-  overflow-y: auto;
-  word-break: break-word;
-  border-top: 1px solid var(--line-soft);
 }
 
 /* ---------- 源码视图 ---------- */
@@ -3517,56 +3358,12 @@ select {
   }
 }
 
-/* 左栏：卡片胶片。列表自己滚，底部「加卡 / 重新生成」始终够得着 */
-.studio-rail {
-  grid-area: rail;
-  position: sticky;
-  top: 4px;
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  max-height: calc(100vh - 218px);
-}
-
-.studio-rail-head,
 .studio-inspector-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-3);
   margin-bottom: var(--space-2);
-}
-
-.studio-rail .card-list {
-  flex: 1;
-  min-height: 0;
-  max-height: none;
-  overflow-y: auto;
-  margin-bottom: var(--space-3);
-}
-
-.studio-rail-actions {
-  display: flex;
-  gap: var(--space-2);
-  flex-shrink: 0;
-}
-
-.studio-rail-actions .add-wrap {
-  flex: 1;
-}
-
-.studio-rail-actions .add-wrap > .btn {
-  width: 100%;
-}
-
-.studio-rail-actions > .btn {
-  flex-shrink: 0;
-}
-
-.studio-rail-hint {
-  margin: var(--space-2) 0 0;
-  color: var(--ink-muted);
-  font-size: var(--fs-xs);
 }
 
 /* 中栏跟着滚动：右栏表单很长，预览与导出按钮不该被滚出视野 */
@@ -3590,28 +3387,6 @@ select {
   overscroll-behavior: contain;
   padding-right: var(--space-1);
   scrollbar-gutter: stable;
-}
-
-.studio-stage-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-
-.studio-stage-label {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.16em;
-  color: var(--ink-muted);
-  text-transform: uppercase;
-}
-
-.studio-stage-meta {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
 }
 
 .studio-preview {
@@ -3685,12 +3460,6 @@ select {
   text-align: center;
 }
 
-.pager-hint {
-  margin-left: auto;
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-}
-
 /* 导出面板：安静的小卡片，贴着预览下方 */
 .studio-export {
   margin-top: var(--space-3);
@@ -3700,29 +3469,6 @@ select {
   border: 1px solid var(--line);
   border-radius: var(--radius);
   background: var(--panel-soft);
-}
-
-.studio-export-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-1);
-}
-
-.studio-export-title {
-  font-family: var(--font-serif);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: 0.02em;
-}
-
-.studio-export-spec {
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-  white-space: nowrap;
 }
 
 .studio-export-actions {
@@ -3736,24 +3482,8 @@ select {
   flex: 1;
 }
 
-.studio-export-foot {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-1) var(--space-3);
-  margin-top: var(--space-2);
-}
-
 .studio-export .check-row {
   margin-top: 0;
-}
-
-.studio-export-note {
-  margin: 0;
-  font-size: var(--fs-xs);
-  line-height: 1.6;
-  color: var(--ink-muted);
 }
 
 /* 本区块内用油墨蓝替换朱红：按钮、聚焦环、选中态 */
@@ -3796,44 +3526,6 @@ select {
 
 .studio .segmented button.active {
   color: var(--studio-brand);
-}
-
-.studio .card-item.active {
-  border-color: var(--studio-brand-line);
-  background: var(--studio-brand-soft);
-}
-
-/* 当前卡的编辑区：和上方「整套图设置」拉一条线分开 */
-.studio-editor-head {
-  margin: var(--space-4) 0 var(--space-2);
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--line);
-}
-
-.studio-editor-kicker {
-  display: block;
-  margin-bottom: var(--space-0);
-  color: var(--ink-muted);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-}
-
-.studio-editor-title {
-  display: block;
-  font-family: var(--font-serif);
-  font-size: var(--fs-md);
-  font-weight: 600;
-  color: var(--ink);
-  letter-spacing: 0.02em;
-}
-
-.studio-editor-hint {
-  display: block;
-  margin-top: var(--space-0);
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-  line-height: 1.6;
 }
 
 /* 配色收成一排色块：8 套一行看全，名称放在 title / aria-label 里。
@@ -3880,40 +3572,6 @@ select {
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--panel-soft);
-}
-
-/* 小标签 / 日期：默认收起，右栏首屏不必为两个低频字段多出一条滚动条 */
-.studio-more {
-  margin-top: var(--space-3);
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
-}
-
-.studio-more > summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  cursor: pointer;
-  list-style: none;
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-}
-
-.studio-more > summary::-webkit-details-marker {
-  display: none;
-}
-
-.studio-more > summary::after {
-  content: '▾';
-  transition: transform var(--dur) var(--ease);
-}
-
-.studio-more[open] > summary::after {
-  transform: rotate(180deg);
-}
-
-.studio-more > .field:first-of-type {
-  margin-top: var(--space-3);
 }
 
 .studio-group .field:last-of-type {
@@ -4001,201 +3659,6 @@ select {
   flex-shrink: 0;
 }
 
-.card-list {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  /* 按小节出图后卡片可能有十几张，列表自己滚，别把下面的控件顶出屏幕 */
-  max-height: 330px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding-right: var(--space-0);
-  margin-bottom: var(--space-4);
-}
-
-.card-item {
-  display: flex;
-  align-items: center;
-  gap: var(--space-0);
-  padding: 0 var(--space-2) 0 0;
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
-    box-shadow var(--dur) var(--ease);
-  text-align: left;
-  width: 100%;
-  /* 横向胶片条里靠 flex-basis 定宽；不写 min-width:0 会被长标题的
-     min-content 撑开，最后一张卡永远露不出来 */
-  min-width: 0;
-}
-
-/* 卡片行本身是 div（拖拽容器），选择是里面一个真正的按钮；
-   删除/上下移是它的兄弟按钮，不再嵌套交互元素。 */
-.card-select {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  flex: 1;
-  min-width: 0;
-  padding: var(--space-2) 0 var(--space-2) var(--space-2);
-  border: 0;
-  border-radius: var(--radius-sm);
-  background: none;
-  color: inherit;
-  text-align: left;
-}
-
-.card-select:focus-visible {
-  outline: 2px solid var(--studio-brand);
-  outline-offset: -2px;
-}
-
-@media (hover: hover) {
-  .card-item:hover {
-    border-color: var(--line-strong);
-    box-shadow: var(--sh-1);
-  }
-}
-
-.card-item.active {
-  border-color: var(--accent-line);
-  background: var(--accent-soft);
-}
-
-/* 拖拽排序：抓手只在悬停时显形，平时不抢视觉 */
-.card-grip {
-  flex-shrink: 0;
-  width: 8px;
-  margin-left: calc(-1 * var(--space-1));
-  font-size: var(--fs-xs);
-  line-height: 1;
-  letter-spacing: -1px;
-  color: var(--line-strong);
-  cursor: grab;
-  user-select: none;
-  opacity: 0;
-  transition: opacity var(--dur) var(--ease);
-}
-
-@media (hover: hover) {
-  .card-item:hover .card-grip {
-    opacity: 1;
-  }
-}
-
-.card-item.dragging {
-  opacity: 0.4;
-  border-style: dashed;
-}
-
-.card-item.drop-target {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent-line);
-}
-
-/* 新增卡的删除键：平时淡一点，悬停再实，避免误触但不藏起来 */
-.card-item-remove {
-  flex-shrink: 0;
-  width: 24px;
-  height: 24px;
-  opacity: 0.45;
-  transition: opacity var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-
-.card-item-remove.confirm {
-  width: auto;
-  padding: 0 var(--space-2);
-  border: 1px solid var(--error);
-  background: var(--error-soft);
-  color: var(--error);
-  font-size: var(--fs-xs);
-  opacity: 1;
-}
-
-.card-item:focus-within .card-item-remove {
-  opacity: 1;
-}
-
-@media (hover: hover) {
-  .card-item:hover .card-item-remove {
-    opacity: 1;
-  }
-}
-
-/* 尺寸切换：三个按钮等宽，比下拉更容易一眼看全 */
-.fmt-switch {
-  width: 100%;
-}
-
-.fmt-switch button {
-  flex: 1;
-}
-
-.card-thumb {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  gap: var(--space-1);
-  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-1);
-  width: 34px;
-  height: 45px;
-  border-radius: var(--radius-xs);
-  overflow: hidden;
-  flex-shrink: 0;
-  border: 1px solid var(--line);
-}
-
-/* 竖条 = 主题强调色，横纹 = 假想的三行正文 */
-.card-thumb-bar {
-  width: 2px;
-  border-radius: 1px;
-  flex-shrink: 0;
-  opacity: 0.9;
-}
-
-.card-thumb-lines {
-  flex: 1;
-  border-radius: 1px;
-  opacity: 0.28;
-  background-image: repeating-linear-gradient(
-    to bottom,
-    currentColor 0 1px,
-    transparent 1px 5px
-  );
-}
-
-.card-item-body {
-  min-width: 0;
-  flex: 1;
-}
-
-.card-item-title {
-  display: block;
-  font-size: var(--fs-sm);
-  font-weight: 500;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card-item-sub {
-  display: block;
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.card-item-mark {
-  margin-left: var(--space-2);
-  font-family: var(--font-mono);
-  font-size: var(--fs-xs);
-  color: var(--ink-muted);
-  letter-spacing: 0.04em;
-}
 
 /* ---------- 「加一张卡」下拉 ---------- */
 
@@ -4241,38 +3704,6 @@ select {
   display: flex;
   gap: var(--space-2);
   flex-wrap: wrap;
-}
-
-.theme-chip {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-pill);
-  font-size: var(--fs-xs);
-  color: var(--ink-soft);
-  transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease),
-    color var(--dur) var(--ease);
-}
-
-@media (hover: hover) {
-  .theme-chip:hover {
-    border-color: var(--line-strong);
-  }
-}
-
-.theme-chip.active {
-  border-color: var(--accent-line);
-  color: var(--accent);
-  background: var(--accent-soft);
-}
-
-.theme-swatch {
-  width: 11px;
-  height: 11px;
-  border-radius: var(--radius-xs);
-  border: 1px solid var(--hairline);
 }
 
 /* ==========================================================================
@@ -4883,13 +4314,6 @@ select {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-}
-
-.theme-bar-group {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  flex-wrap: wrap;
 }
 
 .theme-bar {
@@ -6705,16 +6129,10 @@ select {
     display: contents;
   }
 
-  .studio-stage-head { order: 1; }
   .studio-preview { order: 2; }
   .studio-pager { order: 3; }
   .studio-inspector { order: 4; margin-top: var(--space-5); }
   .studio-export { order: 5; margin-top: var(--space-5); }
-
-  /* 窄屏的工具栏只剩标题和两个 chip，说明文字让标题竖着断行 */
-  .preview-toolbar-meta {
-    display: none;
-  }
 
   /* 卡片平台没有编辑器可切，主区必须一直显示 */
   .app.card-mode.mobile-edit .main {

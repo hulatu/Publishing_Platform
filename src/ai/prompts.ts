@@ -1,17 +1,9 @@
 /**
  * AI Prompt —— 两段式流水线
  *
- * 第一段 buildDigestPrompt：整篇文章 → 每一节 1–2 句摘要 + 全篇一句话
- * 第二段 buildPlatformPrompt：只拿摘要去组装各平台文案
- *
- * 为什么拆成两段（这是改写质量的核心）：
- * - 一次性「读全文写所有改写平台」时，模型只会盯着开头几段，后半篇内容直接丢，
- *   而且写出来的「要点」没有结构锚点，是自由发挥。
- * - 拆开后每一节都必须被压成一句，覆盖是强制的；平台文案从摘要组装，
- *   要点数量 = 小节数量，天然对齐原文结构。
- * - 中间产物（摘要）可以给用户逐条看、逐条改 —— 这是「可核对」的关键。
- *
- * Prompt 与 schemas.ts 必须成对使用：模型会漂，光靠 prompt 不可靠。
+ * 第一段：全文 → 逐节 1–2 句摘要 + 全篇一句话；第二段：摘要 → 平台文案。
+ * 拆开是为强制覆盖每一节、让要点对齐原文结构，中间摘要可逐条核对修改。
+ * Prompt 与 schemas.ts 必须成对使用，模型会漂。
  */
 
 import type { Doc } from '../core/ir'
@@ -42,7 +34,7 @@ export const PERSONA = `你是一位中文技术博客作者本人的内容编�
 /* 第一段：章节摘要                                                     */
 /* ------------------------------------------------------------------ */
 
-export const DIGEST_RULES = `你要做的是「逐节摘要」，不是改写、不是点评。
+const DIGEST_RULES = `你要做的是「逐节摘要」，不是改写、不是点评。
 
 对每一节：
 - summary 写 1–2 句话。第一句讲这一节在说什么，第二句讲它凭什么成立（方法、数字、例子或结论）。
@@ -55,7 +47,7 @@ export const DIGEST_RULES = `你要做的是「逐节摘要」，不是改写、
 
 另外给一个 oneLiner：全篇一句话，说清这篇文章做了什么、得到什么结论。它会直接当微博正文和各平台开场句用，所以要具体、可独立阅读。`
 
-export const DIGEST_JSON_SHAPE = `输出 JSON（字段名必须完全一致）：
+const DIGEST_JSON_SHAPE = `输出 JSON（字段名必须完全一致）：
 {
   "oneLiner": "全篇一句话",
   "sections": [
@@ -64,7 +56,7 @@ export const DIGEST_JSON_SHAPE = `输出 JSON（字段名必须完全一致）�
 }`
 
 /** 把分节内容排成给模型看的清单 */
-export function formatSectionsForPrompt(sections: ArticleSection[], perSectionLimit: number[]): string {
+function formatSectionsForPrompt(sections: ArticleSection[], perSectionLimit: number[]): string {
   return sections
     .map((s, i) => {
       const text = sectionTextForPrompt(s, perSectionLimit[i] ?? 1400)
@@ -173,19 +165,11 @@ topics：1–3 个话题名，只写名字，不带 # 号。
 ✗ 新文章出炉啦，快来看看吧～ #内容分发# #效率工具#
 ✓ 110 篇博客要发 8 个平台，每次手动改格式要两小时。现在按 ## 切节压成一句话，再拼平台文案，十分钟搞定。 #内容分发#`
 
-export const PLATFORM_SPECS: Record<RewriteId, string> = {
+const PLATFORM_SPECS: Record<RewriteId, string> = {
   xiaohongshu: XHS_SPEC,
   twitter: TWITTER_SPEC,
   jike: JIKE_SPEC,
   weibo: WEIBO_SPEC,
-}
-
-/** 从 JSON 里读出来的键名（给 normalizePlatform 用） */
-export const PLATFORM_JSON_KEY: Record<RewriteId, string> = {
-  xiaohongshu: 'xhs',
-  twitter: 'twitter',
-  jike: 'jike',
-  weibo: 'weibo',
 }
 
 const PLATFORM_JSON_SHAPE: Record<RewriteId, string> = {
@@ -196,7 +180,7 @@ const PLATFORM_JSON_SHAPE: Record<RewriteId, string> = {
 }
 
 /** 把摘要排成「小标题：说明」的清单，这是平台组装的原料 */
-export function formatDigestForPrompt(digest: DigestSet): string {
+function formatDigestForPrompt(digest: DigestSet): string {
   const lines = digest.sections.map((s) => `${s.index}. ${s.heading}：${s.summary}`)
   return `全篇一句话：${digest.oneLiner}\n\n逐节要点（共 ${digest.sections.length} 条）：\n${lines.join('\n')}`
 }

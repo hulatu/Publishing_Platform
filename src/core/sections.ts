@@ -48,7 +48,7 @@ const OPENING_HEADING = '开篇'
  * markdown-it 不会吃掉这段，它会原样留在标题文本里，
  * 带进摘要就是「概括 {#gai-kuo」这种脏数据。
  */
-export function stripHeadingAnchor(text: string): string {
+function stripHeadingAnchor(text: string): string {
   return text.replace(/\s*\{#[^}]*\}/g, '').trim()
 }
 
@@ -203,7 +203,7 @@ export function sectionTextForPrompt(section: ArticleSection, limit = 1400): str
 }
 
 /** 整篇文章送给模型的节选总预算（字符） */
-export const SECTION_PROMPT_BUDGET = 14000
+const SECTION_PROMPT_BUDGET = 14000
 
 /**
  * 按预算分配每节的截断长度：短节不截，长节多给，总和不超过预算。

@@ -33,12 +33,7 @@ export function Modal({
   shellClass = 'modal',
 }: Props) {
   const dialogRef = useRef<HTMLDivElement>(null)
-  /**
-   * 只有「按在遮罩上、也在遮罩上松开」才算点了遮罩。
-   *
-   * 原来只看 click 的目标：在弹层里按住鼠标（比如拖选一段摘要文字）、
-   * 拖到遮罩上松手，click 的目标就是遮罩 —— 弹层直接关掉，刚改的东西没了。
-   */
+  /** 按下和松开都在遮罩上才关闭，避免拖选文字时误关。 */
   const downOnMask = useRef(false)
 
   useFocusTrap({

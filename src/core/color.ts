@@ -44,7 +44,7 @@ export function parseColor(raw: string): Rgb | null {
   return null
 }
 
-export function toHex({ r, g, b }: Rgb): string {
+function toHex({ r, g, b }: Rgb): string {
   const channel = (n: number) =>
     Math.round(clamp(n, 0, 255))
       .toString(16)
@@ -73,7 +73,7 @@ export function rgbToHsl({ r, g, b }: Rgb): [number, number, number] {
   return [h * 60, s * 100, l * 100]
 }
 
-export function hslToRgb(h: number, s: number, l: number): Rgb {
+function hslToRgb(h: number, s: number, l: number): Rgb {
   const hue = ((h % 360) + 360) % 360
   const sat = clamp(s, 0, 100) / 100
   const light = clamp(l, 0, 100) / 100
@@ -150,9 +150,4 @@ export function contrastRatio(a: string | Rgb, b: string | Rgb): number {
   const high = Math.max(la, lb)
   const low = Math.min(la, lb)
   return (high + 0.05) / (low + 0.05)
-}
-
-/** 保留一位小数，给界面提示用 */
-export function formatRatio(ratio: number): string {
-  return ratio.toFixed(1)
 }

@@ -16,7 +16,7 @@ export interface PublishTarget {
   note?: string
 }
 
-export const PUBLISH_URLS: Record<string, PublishTarget> = {
+const PUBLISH_URLS: Record<string, PublishTarget> = {
   // 公众号的图文编辑页 URL 带一次性 token，没法直接拼，只能落到后台首页
   wechat: { url: 'https://mp.weixin.qq.com/', note: '登录后到「图文消息」新建' },
   sspai: { url: 'https://sspai.com/write' },

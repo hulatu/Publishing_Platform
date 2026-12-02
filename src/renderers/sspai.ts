@@ -1,17 +1,9 @@
 /**
  * 少数派（sspai.com）
  *
- * 少数派编辑器是基于富文本的（文章里的图片就是 `<figure><img><figcaption>`），
- * 同时也能识别粘贴进来的 Markdown。两条出口都提供，但**实际以纯文本 Markdown 为主**：
- *
- * - 它的粘贴处理优先拿剪贴板里的 text/plain 做 Markdown 转换，裸 HTML 会被转义。
- *   所以 Markdown 里不能写 figure —— 否则正文里会出现一串 `<figure>` 源码。
- * - Markdown 的 `![alt](url)` 里的 alt 又不会变成图注，折中成「图 + 图下方一行斜体图注」，
- *   斜体是 Markdown 原生语法，任何转换器都认。
- * - 富文本那条仍带 figure + figcaption：编辑器如果采用 HTML，图注就是原生图注；
- *   如果采用 text/plain（目前实测是这条），就是上面那行斜体。
- *
- * 图片仍走外链，和原先一样，不替用户转存。
+ * 编辑器优先把 text/plain 当 Markdown 转换，裸 HTML 会被转义，所以主路径是
+ * Markdown：图片用「图 + 下方斜体图注」。富文本仍带 figure + figcaption，
+ * 编辑器采用 HTML 时就是原生图注。图片走外链，不转存。
  */
 
 import type { Doc } from '../core/ir'

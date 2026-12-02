@@ -190,11 +190,7 @@ export default function App() {
   const sidebarToggleRef = useRef<HTMLButtonElement>(null)
   /** 和 CSS 的 (max-width: 1180px) 保持同一个断点：只有这时侧栏才是覆盖式抽屉 */
   const drawerMode = useMediaQuery('(max-width: 1180px)')
-  /**
-   * 当前打开的弹层。原来这里是 12 个独立布尔 —— 于是「开 B 之前先关 A」
-   * 得靠每个调用点自己记得，漏一次就是两个遮罩叠在一起。
-   * 现在同时只可能有一个，这件事由类型保证。
-   */
+  /** 当前打开的弹层。同时只可能有一个，由类型保证。 */
   const [sheet, setSheet] = useState<SheetId | null>(null)
   const closeSheet = useCallback(() => setSheet(null), [])
   const [themeId, setThemeIdRaw] = useState(readStoredTheme)
@@ -444,7 +440,7 @@ export default function App() {
   /* ---------------- 渲染 ---------------- */
 
   /**
-   * 已加载的平台渲染函数：5 个渲染器按平台拆包后，首屏不再包含任何一个。
+   * 已加载的平台渲染函数：转换渲染器按平台拆包，首屏不包含任何一个。
    * 只有导入文章后、切到某个转换平台时，才加载它那一份。
    */
   const [renderFns, setRenderFns] = useState<Partial<Record<string, RenderFn>>>({})
@@ -722,10 +718,8 @@ export default function App() {
   )
 
   /**
-   * 启动时接回最近一篇草稿。
-   *
-   * 以前草稿只在「草稿箱」里手动恢复，刷新后看到的是空态，很容易以为没存上。
-   * 只尝试一次；恢复失败就留在空态，由「继续上次编辑」入口让用户再点一次。
+   * 启动时接回最近一篇草稿。只尝试一次；失败就留在空态，
+   * 由「继续上次编辑」入口让用户再点一次。
    */
   useEffect(() => {
     if (autoRestoreAttempted) return
@@ -883,7 +877,7 @@ export default function App() {
     return map
   }, [platformStates])
 
-  /** 台账进度：9 个发布平台里，真正确认发过几个 */
+  /** 台账进度：全部发布平台里，真正确认发过几个 */
   const platformTotal = convertPlatforms.length + rewritePlatforms.length
   const ledgerDone = publishedCount(ledger)
   const currentPublished = Boolean(ledger[platform]?.at)
@@ -1482,7 +1476,7 @@ export default function App() {
                   </button>
                 ) : null}
                 <div className="empty-actions">
-                  {/* 导入入口只留在中间栏：这里只负责把用户带过去，不再重复一个选文件按钮 */}
+                  {/* 导入入口只留在中间栏，这里只负责把用户带过去，避免两个入口 */}
                   <button
                     className="btn btn-accent empty-primary"
                     onClick={() => {

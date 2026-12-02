@@ -9,7 +9,7 @@
  */
 
 /** 判断是否为宽字符（CJK、全角标点、假名、韩文等） */
-export function isWide(ch: string): boolean {
+function isWide(ch: string): boolean {
   const cp = ch.codePointAt(0)
   if (cp === undefined) return false
   return (
@@ -42,7 +42,7 @@ export function weightedLength(s: string): number {
 }
 
 /** 按加权长度截断，超出时补省略号 */
-export function truncateByWeight(s: string, max: number, ellipsis = '…'): string {
+function truncateByWeight(s: string, max: number, ellipsis = '…'): string {
   if (weightedLength(s) <= max) return s
   const budget = max - weightedLength(ellipsis)
   let out = ''
@@ -182,7 +182,7 @@ export function countEmoji(s: string): number {
 }
 
 /** 中文社媒常见的营销腔黑名单 */
-export const MARKETING_BLACKLIST = [
+const MARKETING_BLACKLIST = [
   '姐妹们',
   '家人们',
   '宝子',

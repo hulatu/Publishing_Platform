@@ -1,11 +1,8 @@
 /**
  * 操作条
  *
- * 主区域底部那条：复制 / 打开发布页 / 生成 / 更多。原来它是 App.tsx 里 220 行
- * 交织在一起的 JSX —— convert、rewrite、card 三种平台的条件层层嵌套，
- * 读的时候得同时记住三层。拆开之后每个分支只关心自己那一种平台。
- *
- * 状态判断仍然留在 App：这个组件只负责「长什么样、点了调谁」。
+ * 主区域底部那条：复制 / 打开发布页 / 生成 / 更多。每个分支只关心一种平台，
+ * 状态判断留在 App，这里只负责「长什么样、点了调谁」。
  */
 
 import type { MouseEvent, ReactNode, RefObject } from 'react'
@@ -57,7 +54,7 @@ interface Props {
   onCopySource: () => void
   onDownload: () => void
   onExportAll: () => void
-  /** 按 H2 把当前文章拆成多篇导出（不再和字数上限绑定） */
+  /** 按 H2 把当前文章拆成多篇导出；通用导出方式，不承担字数上限判定 */
   onSplitExport: () => void
   onGenerateAll: () => void
   onCopyCurrent: () => void

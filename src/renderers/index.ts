@@ -11,8 +11,6 @@
 import type { Doc } from '../core/ir'
 import type { TailConfig } from '../core/tail'
 
-export type PlatformKind = 'convert' | 'rewrite' | 'card'
-
 export interface StatItem {
   label: string
   value: string
@@ -74,7 +72,7 @@ export interface ConvertPlatform {
   limits?: string
   /**
    * 渲染函数是动态 import 进来的 —— 侧栏只要元数据（id / 名字 / 说明），
-   * 首屏不该为 5 个平台全买单。调用方用下面的 loadConvertRenderer。
+   * 首屏不该为全部转换平台买单。调用方用下面的 loadConvertRenderer。
    */
   load: () => Promise<RenderFn>
 }
@@ -187,7 +185,7 @@ export const platformGroups: PlatformGroup[] = [
   { id: 'card', label: '配图', list: [cardPlatform] },
 ]
 
-export function getConvertPlatform(id: string): ConvertPlatform | undefined {
+function getConvertPlatform(id: string): ConvertPlatform | undefined {
   return convertPlatforms.find((p) => p.id === id)
 }
 

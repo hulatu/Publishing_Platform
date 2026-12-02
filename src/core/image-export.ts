@@ -1,23 +1,9 @@
 /**
  * 按平台导出图片
  *
- * 目标只有一个：把 md 里的外链图片，转成「这个平台后台上传时最不容易出问题」的形态。
- *
- * 三条边界，先说清楚：
- *
- * 1. **不碰 md**。正文里的链接原样保留 —— 图床是你的，地址也是你的。
- *    这里只产出文件，不改写文章。
- * 2. **不碰服务器**。全部在浏览器里用 canvas 转，图片不出本机。
- * 3. **不确定的就不做**。动图（GIF）重编码会丢动画，所以一律原样输出，
- *    只在清单里说明「这张超了但没压」。宁可交一张超标的原图，
- *    也不能交一张变成静止画面的「优化过」的图 —— 后者是静默的数据损坏。
- *
- * 为什么必须走 blob 再画 canvas：
- * 直接 `img.src = 'https://img.hulatu.com/...'` 画到 canvas 上，canvas 会被
- * 跨域污染（tainted），`toBlob()` 直接抛 SecurityError。图床开不开 CORS 决定成败，
- * 而大多数自建图床（含 R2 自定义域名）默认不发 Access-Control-Allow-Origin。
- * 先用 fetch 拿到 blob，再 `URL.createObjectURL(blob)` —— blob URL 与页面同源，
- * 画进去不会污染。取 blob 这一步本身可以走同源代理，所以整条链路都不依赖图床配置。
+ * 只产出文件：不改 md、不上传服务器、全部在浏览器里转。GIF 一律原样输出，
+ * 重编码会丢动画。跨域图必须先 fetch 成 blob 再画 canvas，否则 canvas 被污染，
+ * toBlob 会抛 SecurityError；blob URL 与页面同源，不影响图床 CORS 配置。
  */
 
 import { formatBytes } from './num'

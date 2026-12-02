@@ -1,21 +1,9 @@
 /**
  * 间距阶梯回归：UI 的 margin / padding / gap 只许走 --space-*。
  *
- * 为什么要有这个脚本：
- * 这套样式原先散着 1 / 2 / 3 / 5 / 6 / 7 / 9 / 10 / 11 / 13 / 14 / 15 / 17 / 18 /
- * 22 / 26 / 30 / 34 … 十几个值。相邻两档只差 1px 时，肉眼看不出层级，只看到
- * 「参差」：同一个工具栏里按钮 7px、chip 4px、输入框 9px，谁也说不清谁更重要。
- * 现在统一到 --space-N = N × 4px（另留 --space-0 = 2px 细微档），这条脚本守住它。
- *
- * 检查项：
- * - --space-N 的取值必须等于 N × 4px（--space-0 为 2px），防止 token 本身写歪
- * - --pad-pane / --pad-read 必须引用间距阶梯，不再写成裸像素
- * - 所有 var(--space-*) 引用都必须有定义
- * - CSS 里的 margin / padding / gap 不许出现阶梯外的裸 px
- *   （1px / 2px 例外：发丝线和边框补偿，见 global.css 的 token 注释）
- * - TSX 里不许再写 inline 的 margin / padding / gap（应改用 .mt-* / .mb-* 或组件类）
- *
- * 只扫 px：文章正文的 em 间距（1.4em / 1.6em…）是排版节奏，不属于 UI 间距。
+ * 检查 --space-N = N×4px（--space-0 = 2px）、pad token 引用、var 有定义、
+ * CSS 不出现阶梯外裸 px（1/2px 发丝线例外）、TSX 不写 inline 间距。
+ * 只扫 px；正文的 em 间距属于排版节奏，不在此列。
  */
 
 import { readFileSync, readdirSync } from 'node:fs'

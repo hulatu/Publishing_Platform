@@ -7,9 +7,7 @@
  * 不上传、不改写、也不猜「这张本地图对应正文哪一处」。少一层猜测，
  * 就少一种「传错图还是静默的」事故。
  *
- * 拖文件夹进来曾经支持过（走 webkitGetAsEntry 递归展开），导入区收敛成
- * 「选文件 / 粘正文」两个入口后这条路径就没有调用方了，一并删掉。
- * dataTransfer.files 拖文件夹时为空，调用方按「没找到 .md」处理即可。
+ * 不支持拖文件夹：dataTransfer.files 此时为空，调用方按「没找到 .md」处理即可。
  */
 
 const IMAGE_EXT = /\.(jpe?g|png|gif|webp|svg|avif|bmp)$/i

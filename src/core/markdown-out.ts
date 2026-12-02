@@ -60,7 +60,7 @@ function guardLineStart(md: string): string {
     .join('\n')
 }
 
-export function inlineToMd(nodes: Inline[]): string {
+function inlineToMd(nodes: Inline[]): string {
   let out = ''
   for (const n of nodes) {
     switch (n.t) {
@@ -147,14 +147,7 @@ function imagesOnlyInline(nodes: Inline[]): (Inline & { t: 'img' })[] | null {
   return imgs.length > 0 ? imgs : null
 }
 
-function indent(text: string, prefix: string): string {
-  return text
-    .split('\n')
-    .map((line) => (line ? prefix + line : line))
-    .join('\n')
-}
-
-export function blocksToMd(blocks: Block[], depth = 0, opts: MarkdownOptions = {}): string {
+function blocksToMd(blocks: Block[], depth = 0, opts: MarkdownOptions = {}): string {
   const parts: string[] = []
 
   for (const b of blocks) {
@@ -252,7 +245,7 @@ export interface MarkdownOutput {
 }
 
 /** 生成 front matter 头部（YAML，字段顺序稳定） */
-export function buildFrontMatter(meta: {
+function buildFrontMatter(meta: {
   title: string
   categories: string[]
   tags: string[]
@@ -289,5 +282,3 @@ export function toMarkdown(
     withFrontMatter: fm ? `${fm}\n\n${body}\n` : `${body}\n`,
   }
 }
-
-export { indent }

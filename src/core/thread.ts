@@ -12,7 +12,7 @@ import { splitThread, weightedLength } from './cjk'
 import { LIMITS } from '../ai/types'
 
 /** 链接只认绝对地址；返回去掉首尾空白的原值，不合法返回 null */
-export function absoluteHttpUrl(value: string | undefined | null): string | null {
+function absoluteHttpUrl(value: string | undefined | null): string | null {
   const url = (value ?? '').trim()
   return /^https?:\/\/\S+$/i.test(url) ? url : null
 }

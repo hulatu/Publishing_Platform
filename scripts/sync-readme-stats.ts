@@ -1,26 +1,9 @@
 /**
- * 把会变的数字写进 README。2026-11-29 新增。
+ * 把会变的数字写进 README。
  *
- * 为什么需要它：平台增删、主题新增、常见问题补充、fixtures 变多之后，
- * README 里手写的「N 个平台」「N 套主题」「N 条常见问题」「N 篇文章」
- * 会一个个过期，而且没人会记得同步。数字一错，读者对整份文档的信任就没了。
- *
- * 约定：**会随代码 / 内容变化的数字只出现在自动区块和徽章里**，正文不手写。
- *   · README.md 的 `<!-- stats:begin -->` … `<!-- stats:end -->`
- *   · README.md 顶部「平台」徽章的 message
- *
- * 单一真值：
- *   · 平台数量   ← src/renderers 的 convertPlatforms / rewritePlatforms / cardPlatform
- *   · 主题数量   ← src/themes/wechat.ts 的 wechatThemes（doubanTheme 不进选择器，不算）
- *   · 常见问题   ← USAGE.md「## 常见问题」下的三级标题数
- *   · fixtures   ← scripts/fixtures/*.md
- *   · 真实文章   ← ~/Blog/content/posts（本机才有；CI 里保留 README 里的旧值）
- *
- * 用法：
- *   npm run stats           # 更新 README（没变化就一个字节都不写）
- *   npm run stats:check     # 只检查，过期退出码 1（CI 用）
- *
- * ⚠️ 区块里整段重写，别在标记之间手改，改了也会被覆盖。
+ * 平台数、主题数、常见问题数、fixtures、真实文章数只出现在自动区块和徽章里；
+ * 正文不手写。npm run stats 更新，stats:check 只检查（CI 用）。
+ * 标记之间整段重写，别手改。
  */
 
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'

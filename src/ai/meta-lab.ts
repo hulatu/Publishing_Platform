@@ -38,7 +38,7 @@ import {
 /* Prompt                                                              */
 /* ------------------------------------------------------------------ */
 
-export const META_LAB_RULES = `你要给这篇文章出 8 个标题候选，外加一组平台标签。
+const META_LAB_RULES = `你要给这篇文章出 8 个标题候选，外加一组平台标签。
 
 标题的硬要求：
 - 一共 8 条，每条不超过 40 字，其中至少 3 条不超过 20 字。
@@ -77,7 +77,7 @@ export interface MetaLabPrompt {
   user: string
 }
 
-export function buildMetaLabPrompt(doc: Doc, digest: DigestSet | null, sections: ArticleSection[]): MetaLabPrompt {
+function buildMetaLabPrompt(doc: Doc, digest: DigestSet | null, sections: ArticleSection[]): MetaLabPrompt {
   const headings = sections.map((s) => `${s.index}. ${s.heading}`).join('\n')
   const points = digest?.sections.map((s) => `${s.index}. ${s.heading}：${s.summary}`).join('\n') ?? ''
 
@@ -128,7 +128,7 @@ const STYLE_ALIAS: Record<string, TitleStyle> = {
 }
 
 /** 模型没给 style（或给了没见过的词）时，按文本特征猜一个，别让整条丢掉 */
-export function guessStyle(text: string): TitleStyle {
+function guessStyle(text: string): TitleStyle {
   if (/[？?]\s*$/.test(text)) return 'question'
   if (/\d/.test(text)) return 'number'
   if (/^(怎么|如何|怎样|为什么|凭什么)/.test(text)) return 'howto'
@@ -159,7 +159,7 @@ function dedupeKey(s: string): string {
   return s.replace(/[\s，,。.、：:；;！!？?「」『』"'—\-·]/g, '')
 }
 
-export function normalizeMetaLab(input: unknown): MetaLabSet {
+function normalizeMetaLab(input: unknown): MetaLabSet {
   const obj = input && typeof input === 'object' ? (input as Record<string, unknown>) : {}
 
   const rawTitles = Array.isArray(obj.titles) ? obj.titles : Array.isArray(obj['标题']) ? obj['标题'] : []
@@ -233,7 +233,7 @@ export function shortCount(set: MetaLabSet): number {
   return set.titles.filter((t) => charCount(t.text) <= LIMITS.titleShort).length
 }
 
-export function validateMetaLab(set: MetaLabSet): string[] {
+function validateMetaLab(set: MetaLabSet): string[] {
   const errors: string[] = []
 
   if (set.titles.length < LIMITS.titleCount) {
@@ -279,7 +279,7 @@ export function validateMetaLab(set: MetaLabSet): string[] {
 /* ------------------------------------------------------------------ */
 
 /** 把一条长标题压到 20 字内：优先在标点处断开，断不开才硬截 */
-export function compressTitle(text: string, max = LIMITS.titleShort): string {
+function compressTitle(text: string, max = LIMITS.titleShort): string {
   const s = cleanTitle(text)
   if (charCount(s) <= max) return s
 
@@ -294,7 +294,7 @@ export function compressTitle(text: string, max = LIMITS.titleShort): string {
   return truncateByChars(s, max, '')
 }
 
-export function repairMetaLab(set: MetaLabSet, fallbackPool: MetaLabSet): { data: MetaLabSet; notes: string[] } {
+function repairMetaLab(set: MetaLabSet, fallbackPool: MetaLabSet): { data: MetaLabSet; notes: string[] } {
   const notes: string[] = []
   let titles = set.titles.map((t) => {
     if (charCount(t.text) <= LIMITS.titleMax) return t
@@ -347,7 +347,7 @@ export function repairMetaLab(set: MetaLabSet, fallbackPool: MetaLabSet): { data
   return { data: { titles, tags: dedupeTags(tags).slice(0, LIMITS.tagCount) }, notes }
 }
 
-export function parseMetaLabJson(raw: string): { data: MetaLabSet | null; error: string | null } {
+function parseMetaLabJson(raw: string): { data: MetaLabSet | null; error: string | null } {
   const { value, error } = parseJsonLoose(raw)
   if (error || !value) return { data: null, error: error ?? '空输出' }
   return { data: normalizeMetaLab(value), error: null }

@@ -1,33 +1,11 @@
 /**
  * 卡片版式（Kami 纸感一系）
  *
- * 约束（保证 html-to-image 导出可靠）：
- * - 只用纯色、linear-gradient、border-radius、box-shadow、position:absolute
- * - 禁用 backdrop-filter / filter:blur / mix-blend-mode / mask / position:fixed
- * - 不引用任何外部图片（外链图会污染 canvas，toPng 直接抛 SecurityError）
- * - 只用系统字体，不内嵌 webfont（跨域字体会让导出结果整张空白）
+ * 导出约束：只用纯色 / 渐变 / 圆角 / 阴影 / 绝对定位；禁用 filter、blend、mask、
+ * fixed；不引用外链图；只用系统字体。任何一条破了，html-to-image 会空白或抛错。
  *
- * 版式骨架（所有卡共用，保证一套图看起来是同一套东西）：
- *
- *   ┌──────────────────────────────┐
- *   │  ▬▬  ← 顶部强调短横            │
- *   │  KICKER                 页码  │  ← padTop 起
- *   │                              │
- *   │  正文区（各版式自己排）        │
- *   │                              │
- *   │  ────────────────────────    │  ← 分隔线
- *   │  署名              日期       │  ← 页脚
- *   └──────────────────────────────┘
- *
- * 所有装饰元素都锚在「正文区之外」的边带上，永远不会压到文字上。
- *
- * 设计取向参照 tw93/kami：标题与正文同一套衬线字体、字重 500 不用合成粗体，
- * 一种强调色（油墨蓝）不超过版面 5%，层级靠字号与留白而不是边框和阴影。
- *
- * 多尺寸：三种比例共用同一套骨架，度量由 metricsOf(format) 现算。
- * 不用「画一次再缩放」——16:9 的卡片如果整体缩到 540×720 再裁，
- * 文字会小一半、左右全是空边。这里按比例重排：横向边距随宽度放宽，
- * 纵向间距与字号随高度收紧，三种尺寸看起来才像同一套设计而不是同一张图的三种裁法。
+ * 三种比例共用同一套骨架，度量由 metricsOf(format) 现算；不做「画一次再缩放」，
+ * 否则文字比例和留白会一起失真。
  */
 
 import type { CSSProperties, ReactNode } from 'react'
@@ -1020,12 +998,4 @@ export function CardRenderer({
     case 'end':
       return <EndCard spec={spec} theme={theme} m={m} />
   }
-}
-
-/** 卡片外框样式，供预览容器复用 */
-export const cardFrameStyle: CSSProperties = {
-  width: CARD_WIDTH,
-  height: CARD_HEIGHT,
-  overflow: 'hidden',
-  position: 'relative',
 }

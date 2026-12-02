@@ -1,25 +1,12 @@
 /**
  * 剪贴板
  *
- * 关键点 1：往公众号 / 知乎粘贴必须走 text/html，否则编辑器拿到的是一串 HTML 源码。
- * 同时附带 text/plain 兜底 —— 有些编辑器在无 HTML 支持时会取纯文本。
+ * 往公众号 / 知乎粘贴走 text/html，附 text/plain 兜底。
  *
- * 关键点 2（踩过的坑，别改回去）：**复制必须在开新标签之前完成**。
- *
- * 点「复制」会顺手打开发布页（preopenTab）。新标签一激活，本页的
- * `document.hasFocus()` 就变成 false，而：
- *   - `navigator.clipboard.write()` / `writeText()` 会抛
- *     `NotAllowedError: Document is not focused`
- *   - `document.execCommand('copy')` 直接返回 false
- * 三个通道一起失效，用户看到的就是「复制失败」，而剪贴板里还留着上一次的内容 ——
- * 于是再粘出来就是「复制不完全、丢了后面新加的部分」。
- *
- * 所以：**先同步 execCommand 把内容写进剪贴板，再去开标签。**
- * 同步通道不 await、不受焦点影响，在用户手势里一次就把活干完；
- * 之后哪怕新标签把焦点抢走，剪贴板里已经是对的了。
- *
- * `ClipboardItem` 那条异步通道仍然保留，但只作为同步通道不可用时的兜底
- * （极老浏览器、或 execCommand 被策略禁用）。
+ * 顺序不能改：先同步 execCommand 写入剪贴板，再开新标签。新标签抢焦点后
+ * document.hasFocus() 变 false，navigator.clipboard.write 会抛
+ * NotAllowedError，execCommand 也会返回 false。先复制后开标签是唯一稳的顺序。
+ * ClipboardItem 异步通道只作兜底。
  */
 
 export type CopyMode = 'rich' | 'plain' | 'markdown'
@@ -138,7 +125,7 @@ async function retryOnFocus(fn: () => Promise<void>): Promise<void> {
 }
 
 /** 复制富文本（HTML）到剪贴板，失败时降级为纯文本 */
-export async function copyRich(payload: CopyPayload): Promise<CopyChannel> {
+async function copyRich(payload: CopyPayload): Promise<CopyChannel> {
   const { html, text, htmlOnly } = payload
 
   if (html && typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) {

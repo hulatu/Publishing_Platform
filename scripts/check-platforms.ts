@@ -22,7 +22,7 @@ import { parseArticle } from '../src/core/parse'
 import { charCount } from '../src/core/cjk'
 import { collectImages, collectLinks, type Doc } from '../src/core/ir'
 import { convertPlatforms, rewritePlatforms, allPlatforms, platformGroups, loadConvertRenderer, type RenderFn, type RenderOutput } from '../src/renderers'
-import { renderCnBlog, renderToutiao } from '../src/renderers/cn-blogs'
+import { renderToutiao } from '../src/renderers/cn-blogs'
 import { loadOpenOnCopy, publishUrlOf, saveOpenOnCopy } from '../src/core/publish'
 import { loadHidden, saveHidden, sortByWidth } from '../src/core/platform-visibility'
 import { weightedLength } from '../src/core/cjk'
@@ -179,16 +179,7 @@ ok(!text.includes('<'), '纯文本里没有残留尖括号')
 ok(tt.stats[0]?.value === `${charCount(text)} 字`, '「正文」统计与 text 字段一致')
 ok(tt.fileName === 'nasty-everything.html', '文件名取 slug')
 
-/* ---------------- 6. 直接调用 vs 包装函数 ---------------- */
-
-console.log('\n包装函数：')
-
-ok(
-  renderCnBlog('toutiao', nastyDoc, OPTS).primary === tt.primary,
-  'renderToutiao 与 renderCnBlog 输出一致',
-)
-
-/* ---------------- 7. 扫描全部真实文章 ---------------- */
+/* ---------------- 6. 扫描全部真实文章 ---------------- */
 
 console.log('\n扫描真实文章：')
 

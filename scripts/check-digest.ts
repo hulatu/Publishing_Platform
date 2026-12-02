@@ -15,7 +15,7 @@ import { join } from 'node:path'
 import { POSTS } from './posts-dir'
 import { parseArticle } from '../src/core/parse'
 import { splitSections } from '../src/core/sections'
-import { buildAllFromDigest, localDigest } from '../src/ai/fallback'
+import { buildPlatformFromDigest, localDigest } from '../src/ai/fallback'
 import { charCount, weightedLength } from '../src/core/cjk'
 import { LIMITS } from '../src/ai/types'
 
@@ -75,7 +75,12 @@ for (const file of files) {
     }
   }
 
-  const out = buildAllFromDigest(digest, doc)
+  const out = {
+    ...buildPlatformFromDigest('xiaohongshu', digest, doc),
+    ...buildPlatformFromDigest('twitter', digest, doc),
+    ...buildPlatformFromDigest('jike', digest, doc),
+    ...buildPlatformFromDigest('weibo', digest, doc),
+  }
   if (out.xhs && !/^\s*·\s/m.test(out.xhs.body)) {
     problems.push(`${file}: 小红书兜底正文没有要点行`)
     fail++

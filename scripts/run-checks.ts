@@ -1,23 +1,10 @@
 /**
  * 回归检查的统一入口
  *
- * 原来是 19 条 npm script，每条都把同一行 esbuild 抄一遍：
- *
- *   "check:parse": "esbuild scripts/check-parse.ts --bundle --platform=node --format=esm
- *                   --outfile=.tmp/check-parse.mjs --log-level=warning && node .tmp/check-parse.mjs"
- *
- * 加一个检查要改两处（自己的 script + 串进 `check` 的链），删一个也要改两处；
- * 而且 `&&` 链在第一个失败处就停 —— 一次只看得到一个错。
- *
- * 现在：检查清单就是下面的 CHECKS 数组。命令行参数按名字过滤：
- *
- *   npm run check              # 全跑
- *   npm run check -- cards     # 只跑名字里带 cards 的
- *   npm run check -- img       # 只跑 imgaudit / imgexport / imgproxy
- *
- * 每个检查仍然是独立的子进程：这些脚本大量使用 process.exit，塞进同一个进程
- * 会互相干扰；隔离之后一个脚本崩了也不会带走其他结果。跑完统一报总账 ——
- * 有 3 个检查坏了，就一次看到 3 个名字。
+ * 检查清单就是下面的 CHECKS 数组；命令行参数按名字过滤：
+ *   npm run check / npm run check -- cards / npm run check -- img
+ * 每个检查跑独立子进程：脚本大量使用 process.exit，隔离后一个崩了不影响其他；
+ * 跑完统一报总账，一次看到所有失败项。
  */
 
 import { build } from 'esbuild'

@@ -140,9 +140,6 @@ export function AIPanel({
       />
 
       {/* ---------- 第二段：平台文案 ---------- */}
-      {/* 这里原本有个 ② 角标，但上面那段「逐节摘要」并没有 ① —— 一个从 2 开始的编号，
-          看着像掉了东西。两段的头部本来就长得不一样（上一段是可折叠的条，这一段是纯标题），
-          与其补一个 ① 再为它俩对齐 12px 内边距打架，不如把编号去掉。 */}
       <div className="ai-stage">
         <div className="ai-stage-head">
           <span className="ai-stage-title">{PLATFORM_NAME[platform]}文案</span>
@@ -167,7 +164,7 @@ export function AIPanel({
           <div className="ai-stream mono">{ai.streaming.slice(-1200) || '正在读摘要…'}</div>
         ) : null}
 
-        {/* 还没有生成：不再放第二个主按钮，主按钮统一在底部操作条 */}
+        {/* 还没有生成：主按钮统一在底部操作条 */}
         {!running && !result ? (
           <div className="stage-empty">
             <div className="stage-sample">

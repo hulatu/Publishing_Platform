@@ -1,20 +1,10 @@
 /**
  * 公众号排版主题
  *
- * 一套主题 = 配色 + 若干「结构开关」。只换颜色的话，十几套主题看起来会是同一篇
- * 文章换了件衣服；真正拉开差距的是标题形态、是否衬线、首行缩进、引用块形态、
- * 代码块明暗、表格线条。
- *
- * 设计约束（微信编辑器会吃掉的东西）：
- * - 不能用 `::before` / `::after`，所以 H2 编号只能靠渲染时注入真实 <span>
- * - `box-shadow`、`linear-gradient` 不稳定，一律不用
- * - 不能用 class，所有样式必须内联；外层 <section> 承载全局样式靠继承省字符
- * - HTML 体积越大粘贴越慢，所以共用项尽量上提到 root
- *
- * 中文正文的两个经验：
- * - 加粗不要用纯黑，用强调色 + 600 字重，纯黑加粗在中文里显得笨重
- * - 衬线体在 iOS 上是宋体，安卓常退化成黑体；所以衬线主题的差异不能只靠字体，
- *   还要配合首行缩进和居中标题才站得住
+ * 主题 = 配色 + 结构开关（标题形态、衬线、缩进、引用、代码块、表格）。
+ * 微信限制：不能用伪元素、box-shadow / 渐变不稳定、不能用 class（全内联）、
+ * 共用样式上提到外层 section 省体积。中文正文加粗用强调色 + 600，衬线主题
+ * 还要配合缩进和居中标题，否则安卓退化后看不出差别。
  */
 
 import type { HtmlTheme, StyleMap } from '../core/html-inline'
@@ -594,7 +584,7 @@ function makeColorTheme(spec: Omit<ThemeSpec, keyof typeof WECHAT_LAYOUT>): Html
 /* 主题清单                                                            */
 /* ------------------------------------------------------------------ */
 
-export const paperTheme = makeColorTheme({
+const paperTheme = makeColorTheme({
   id: 'paper',
   name: '纸白',
   group: '极简',
@@ -694,7 +684,7 @@ const serifTheme = makeColorTheme({
   },
 })
 
-export const sepiaTheme = makeColorTheme({
+const sepiaTheme = makeColorTheme({
   id: 'sepia',
   name: '米黄',
   group: '书卷',
@@ -794,7 +784,7 @@ const mintTheme = makeColorTheme({
   },
 })
 
-export const navyTheme = makeColorTheme({
+const navyTheme = makeColorTheme({
   id: 'navy',
   name: '藏青',
   group: '商务',
@@ -869,11 +859,6 @@ export const wechatThemes: HtmlTheme[] = [
   slateTheme,
   morandiTheme,
 ]
-
-/** 按分组排好的主题，供选择器渲染 */
-export const themeGroups: { name: ThemeGroup; themes: HtmlTheme[] }[] = (
-  ['极简', '书卷', '色块', '商务'] as ThemeGroup[]
-).map((name) => ({ name, themes: wechatThemes.filter((t) => t.group === name) }))
 
 /**
  * 取主题。

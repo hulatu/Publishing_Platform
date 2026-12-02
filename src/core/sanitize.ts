@@ -10,7 +10,7 @@
  */
 
 /** 连同内容一起丢掉的标签 */
-export const BLOCKED_TAGS =
+const BLOCKED_TAGS =
   'script|style|iframe|object|embed|noscript|svg|math|template|form|input|button|select|textarea|meta|link|base'
 
 /** 值是 URL 的属性 */

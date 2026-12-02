@@ -1,28 +1,15 @@
 /**
  * 卡片导出
  *
- * 封装成 renderCardToBlob(node) —— 将来若要换成 satori + resvg（确定性更好、
- * 可内嵌字体、能服务端批量），只需要改这个文件，UI 与模板都不用动。
- *
- * 尺寸策略：模板按各比例的 CSS 尺寸排版（3:4 是 540×720），导出 pixelRatio: 2，
- * 正好是 1080×1440 小红书标准。不用「1080 CSS × 2x」，那样内存翻四倍，Safari 容易崩。
- *
- * ⚠️ 尺寸必须由 format 显式算出来传给 html-to-image，绝不能让它自己去量节点。
- * html-to-image 默认用 `node.clientWidth/clientHeight` 当导出尺寸，而离屏渲染层是
- * `position: fixed; left: -20000px` 的收缩宽度容器 —— 它的宽度等于最宽的那张卡
- * （16:9 的 960），于是每一张卡的父 div 都是 960 宽：选 3:4 导出得到 1920×1440（4:3），
- * 选 1:1 得到 1920×1280，只有 16:9 恰好正确。这个错误不报错、不空白，
- * 界面上还写着「已导出 1080×1440」，只有拿到图才发现比例不对。
- * 现在 width/height 由 getCardFormat() 给出，并在导出后回读 PNG 头核对。
- *
- * 依赖全部动态 import：html-to-image 和 jszip 加起来 35KB gzip，
- * 只有点了「导出」才用得上，没理由让它们拖慢首屏。
+ * 尺寸必须由 format 显式算出传给 html-to-image，不能让它量节点：离屏渲染层
+ * 是收缩宽度容器，量出来会按最宽的 16:9 卡算，3:4 导出得到 4:3。导出后回读 PNG
+ * 头核对。依赖 html-to-image / jszip 全部动态 import，不拖首屏。
  */
 
 import { getCardFormat, layoutNames, type CardFormatId, type CardSpec } from './types'
 
 /** 成品像素 = CSS 尺寸 × 2 */
-export const EXPORT_RATIO = 2
+const EXPORT_RATIO = 2
 
 export interface ExportOptions {
   backgroundColor: string
