@@ -188,7 +188,10 @@ export const emptyMetaLabState: MetaLabState = {
 }
 
 /* ------------------------------------------------------------------ */
-/* 平台限制（UI 与校验共用）                                            */
+/* 平台硬上限（发布侧会直接拒收，必须守住）                             */
+/*                                                                     */
+/* 只恢复平台自身的字数上限；摘要、一句话这类「写作建议」不设上限。     */
+/* 推特超长会拆成多条 thread，而不是截断。                              */
 /* ------------------------------------------------------------------ */
 
 export const LIMITS = {
@@ -196,14 +199,11 @@ export const LIMITS = {
   xhsBody: 1000,
   xhsTags: 10,
   twitterWeighted: 280,
+  /** 推特单条预算，留 5 给「1/7 」编号前缀 */
   twitterBudget: 275,
   jikeBody: 500,
   weiboText: 140,
   weiboTopics: 3,
-  /** 单节摘要的字数区间 */
-  digestMin: 18,
-  digestMax: 130,
-  oneLinerMax: 60,
   /** 标题候选：一次给 8 个，其中至少 3 个要能塞进小红书 20 字标题 */
   titleCount: 8,
   titleMax: 40,

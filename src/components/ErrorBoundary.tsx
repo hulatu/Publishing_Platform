@@ -31,7 +31,7 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     // 留一份在控制台：用户反馈时可以直接复制
-    console.error('[文章分发台] 渲染出错', error, info.componentStack)
+    console.error('[内容发布台] 渲染出错', error, info.componentStack)
   }
 
   render(): ReactNode {

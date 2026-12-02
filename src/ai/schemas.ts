@@ -4,11 +4,22 @@
  * 四层防线，两段流水线各有一套：
  * 1. parse*Json —— 从可能带 markdown 围栏 / 前后缀说明的文本里抠出 JSON
  * 2. normalize*  —— 把结构不规范的数据强制收敛成预期形状（不抛错）
- * 3. validate*   —— 按硬限制逐项检查，产出人可读的错误列表，用于带错误重试
- * 4. repair*     —— 重试仍失败时硬裁到限制内并标注，保证永远有可用输出
+ * 3. validate*   —— 按平台硬上限、结构与语气逐项检查，产出人可读的错误列表，用于带错误重试
+ * 4. repair*     —— 重试仍失败时清理格式并守平台上限，保证永远有可用输出
+ *
+ * 注意：只恢复平台发布侧的字数上限（小红书 20 / 1000、微博 140、即刻 500、
+ * 推特单条 280 加权）。摘要和 oneLiner 这类写作建议继续不设上限。
+ * 推特超长不截断，先拆成多条 thread。
  */
 
-import { charCount, countEmoji, findBlacklisted, truncateByChars, truncateByWeight, weightedLength } from '../core/cjk'
+import {
+  charCount,
+  countEmoji,
+  findBlacklisted,
+  splitThread,
+  truncateByChars,
+  weightedLength,
+} from '../core/cjk'
 import { findThreadMeta } from '../core/thread'
 import type { ArticleSection } from '../core/sections'
 import { LIMITS, type AIResultSet, type DigestSet, type RewriteId, type SectionDigest } from './types'
@@ -129,8 +140,6 @@ export function validateDigest(digest: DigestSet, sections: ArticleSection[]): s
   }
 
   const missing: number[] = []
-  const tooShort: string[] = []
-  const tooLong: string[] = []
   const shell: string[] = []
 
   for (const s of digest.sections) {
@@ -138,47 +147,24 @@ export function validateDigest(digest: DigestSet, sections: ArticleSection[]): s
       missing.push(s.index)
       continue
     }
-    const c = charCount(s.summary)
-    if (c < LIMITS.digestMin) tooShort.push(`第 ${s.index} 节只有 ${c} 字`)
-    else if (c > LIMITS.digestMax) tooLong.push(`第 ${s.index} 节有 ${c} 字`)
     if (looksLikeShell(s.summary)) shell.push(`第 ${s.index} 节以「${s.summary.slice(0, 6)}…」开头`)
   }
 
   if (missing.length) errors.push(`缺少摘要的小节：${missing.map((i) => `第 ${i} 节`).join('、')}`)
-  if (tooShort.length) errors.push(`摘要太短（需 ≥${LIMITS.digestMin} 字）：${tooShort.join('；')}`)
-  if (tooLong.length) errors.push(`摘要太长（需 ≤${LIMITS.digestMax} 字）：${tooLong.join('；')}`)
   if (shell.length) {
     errors.push(
       `出现了空壳开头，必须直接说内容本身：${shell.join('；')}。禁止「本节」「这一节」「作者认为」「主要介绍了」「综上所述」这类开头`,
     )
   }
 
-  const ol = charCount(digest.oneLiner)
-  if (ol === 0) errors.push('oneLiner 为空')
-  else if (ol > LIMITS.oneLinerMax) errors.push(`oneLiner 有 ${ol} 字，超过 ${LIMITS.oneLinerMax} 字上限`)
+  if (!digest.oneLiner) errors.push('oneLiner 为空')
 
   return errors
 }
 
-/** 重试仍失败时使用：把超长摘要硬裁到上限，缺失的留给调用方用本地抽取补 */
+/** 重试仍失败时使用：内容原样保留，缺失的留给调用方用本地抽取补 */
 export function repairDigest(digest: DigestSet): { data: DigestSet; notes: string[] } {
-  const notes: string[] = []
-  const sectionsOut = digest.sections.map((s) => {
-    if (!s.summary) return s
-    if (charCount(s.summary) > LIMITS.digestMax) {
-      notes.push(`第 ${s.index} 节摘要已裁剪到 ${LIMITS.digestMax} 字`)
-      return { ...s, summary: truncateByChars(s.summary, LIMITS.digestMax, '…') }
-    }
-    return s
-  })
-
-  let oneLiner = digest.oneLiner
-  if (charCount(oneLiner) > LIMITS.oneLinerMax) {
-    notes.push(`oneLiner 已裁剪到 ${LIMITS.oneLinerMax} 字`)
-    oneLiner = truncateByChars(oneLiner, LIMITS.oneLinerMax, '')
-  }
-
-  return { data: { sections: sectionsOut, oneLiner }, notes }
+  return { data: digest, notes: [] }
 }
 
 export function parseDigestJson(raw: string, sections: ArticleSection[]): { data: DigestSet | null; error: string | null } {
@@ -224,7 +210,10 @@ export function normalizeSet(input: unknown): AIResultSet {
       const o = tw as Record<string, unknown>
       thread = asStringArray(o.thread ?? o.tweets)
     }
-    if (thread.length) out.twitter = { thread }
+    if (thread.length) {
+      // 平台硬上限：单条超过 280 加权字符就拆成多条，保内容不截断
+      out.twitter = { thread: thread.flatMap((t) => splitThread(t, LIMITS.twitterBudget).tweets) }
+    }
   }
 
   const jike = obj.jike ?? obj['即刻']
@@ -289,8 +278,8 @@ function validateTwitter(data: AIResultSet, errors: string[]): void {
   if (!data.twitter) return
   const { thread } = data.twitter
   if (thread.length === 0) errors.push('twitter.thread 为空')
-  else if (thread.length < 3 || thread.length > 8) {
-    errors.push(`twitter.thread 有 ${thread.length} 条，请控制在 3–8 条`)
+  else if (thread.length < 3) {
+    errors.push(`twitter.thread 只有 ${thread.length} 条，至少需要 3 条`)
   }
   thread.forEach((t, i) => {
     const w = weightedLength(t)
@@ -363,26 +352,23 @@ export function repairSet(data: AIResultSet): { data: AIResultSet; notes: string
   }
 
   if (out.twitter) {
-    const thread = out.twitter.thread.map((t) => {
-      const cleaned = t.replace(/^\s*\d+\s*\/\s*\d+\s*/, '')
-      if (weightedLength(cleaned) > LIMITS.twitterBudget) {
-        notes.push('部分推文超过 280 加权字符，已截断')
-        return truncateByWeight(cleaned, LIMITS.twitterBudget)
-      }
-      return cleaned
-    })
-    out.twitter = { thread: thread.slice(0, 12) }
+    const cleaned = out.twitter.thread.map((t) => t.replace(/^\s*\d+\s*\/\s*\d+\s*/, ''))
+    const thread = cleaned.flatMap((t) => splitThread(t, LIMITS.twitterBudget).tweets)
+    if (thread.length > cleaned.length) notes.push('超长推文已拆成多条')
+    out.twitter = { thread }
   }
 
-  if (out.jike && charCount(out.jike.body) > LIMITS.jikeBody) {
-    notes.push('即刻正文已裁剪到 500 字')
-    out.jike = { body: truncateByChars(out.jike.body, LIMITS.jikeBody) }
+  if (out.jike) {
+    const body = truncateByChars(out.jike.body, LIMITS.jikeBody)
+    if (body !== out.jike.body) notes.push('即刻正文已裁剪到 500 字')
+    out.jike = { body }
   }
 
-  if (out.weibo && charCount(out.weibo.text) > LIMITS.weiboText) {
-    notes.push('微博正文已裁剪到 140 字')
+  if (out.weibo) {
+    const text = truncateByChars(out.weibo.text, LIMITS.weiboText)
+    if (text !== out.weibo.text) notes.push('微博正文已裁剪到 140 字')
     out.weibo = {
-      text: truncateByChars(out.weibo.text, LIMITS.weiboText),
+      text,
       topics: out.weibo.topics.slice(0, LIMITS.weiboTopics),
     }
   }

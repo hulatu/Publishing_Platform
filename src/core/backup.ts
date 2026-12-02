@@ -71,12 +71,12 @@ export function backupText(opts: BackupOptions = {}): string {
   return JSON.stringify(collectBackup(opts), null, 2)
 }
 
-/** `文章分发台-本地数据-20261115-不含密钥.json`；同一天导两次会覆盖（浏览器自己加 (1)） */
+/** `内容发布台-本地数据-20261115-不含密钥.json`；同一天导两次会覆盖（浏览器自己加 (1)） */
 export function backupFileName(opts: BackupOptions = {}): string {
   const d = new Date()
   const pad = (n: number) => String(n).padStart(2, '0')
   const suffix = opts.includeSecrets === true ? '含密钥' : '不含密钥'
-  return `文章分发台-本地数据-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${suffix}.json`
+  return `内容发布台-本地数据-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${suffix}.json`
 }
 
 /** 备份里有多少项、多大，用于给用户一句确切的反馈 */
@@ -112,7 +112,7 @@ export function previewBackup(text: string): BackupPreview {
 
   const obj = parsed as Partial<Backup>
   if (obj.app !== APP) {
-    return { backup: null, error: '这不是「文章分发台」导出的备份', keys: 0, secrets: 0 }
+    return { backup: null, error: '这不是「内容发布台」导出的备份', keys: 0, secrets: 0 }
   }
   if (obj.version !== VERSION) {
     return {

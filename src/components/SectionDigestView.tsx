@@ -9,7 +9,7 @@
 import { useState } from 'react'
 import type { ArticleSection } from '../core/sections'
 import { charCount } from '../core/cjk'
-import { LIMITS, type DigestState } from '../ai/types'
+import type { DigestState } from '../ai/types'
 import { useElapsed } from './useElapsed'
 import { formatElapsed } from '../core/time'
 
@@ -23,13 +23,9 @@ interface Props {
   onCancel: () => void
 }
 
+/** 只显示实际字数，不设区间、不标超限 */
 function LenHint({ value }: { value: number }) {
-  const level = value === 0 ? 'over' : value < LIMITS.digestMin ? 'over' : value > LIMITS.digestMax ? 'over' : ''
-  return (
-    <span className={`thread-len ${level}`}>
-      {value} 字 / {LIMITS.digestMin}–{LIMITS.digestMax}
-    </span>
-  )
+  return <span className={`thread-len ${value === 0 ? 'over' : ''}`}>{value} 字</span>
 }
 
 export function SectionDigestView({
@@ -105,9 +101,7 @@ export function SectionDigestView({
                 />
                 <div className="digest-oneliner-foot">
                   <span className="muted">直接改这里，平台文案会跟着变</span>
-                  <span className={`thread-len ${charCount(data.oneLiner) > LIMITS.oneLinerMax ? 'over' : ''}`}>
-                    {charCount(data.oneLiner)} / {LIMITS.oneLinerMax}
-                  </span>
+                  <span className="thread-len">{charCount(data.oneLiner)} 字</span>
                 </div>
               </div>
 

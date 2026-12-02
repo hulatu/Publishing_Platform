@@ -1,5 +1,5 @@
 /* ==========================================================================
-   文章分发台 · 全局样式
+   内容发布台 · 全局样式
    设计取向：极简杂志风 —— 暖纸底、细线、衬线标题、朱红强调
    层次原则：底层是暖灰纸，卡片是纯白并带极轻的投影，靠明度差而不是粗边框分层。
    ========================================================================== */
@@ -2731,34 +2731,6 @@ select {
 .action-more-menu > button:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-
-.action-more-sep {
-  height: 1px;
-  margin: var(--space-2) var(--space-1);
-  background: var(--line-soft);
-}
-
-.action-more-check {
-  display: flex;
-  align-items: flex-start;
-  gap: var(--space-2);
-  padding: var(--space-2) var(--space-3);
-  border-radius: var(--radius-sm);
-  color: var(--ink-soft);
-  font-size: var(--fs-sm);
-  cursor: pointer;
-}
-
-@media (hover: hover) {
-  .action-more-check:hover {
-    background: var(--panel-soft);
-  }
-}
-
-.action-more-check input {
-  margin-top: var(--space-1);
-  cursor: pointer;
 }
 
 /* ---------- 按钮 ---------- */

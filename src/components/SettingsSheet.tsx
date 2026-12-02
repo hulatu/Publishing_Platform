@@ -31,11 +31,14 @@ import { Modal } from './Modal'
 
 interface Props {
   open: boolean
+  /** 复制后是否自动打开发布页；全局开关，不在各平台的操作条里重复 */
+  openOnCopy: boolean
+  onToggleOpenOnCopy: (on: boolean) => void
   onClose: () => void
   onSaved: (message: string, kind?: 'success' | 'error') => void
 }
 
-export function SettingsSheet({ open, onClose, onSaved }: Props) {
+export function SettingsSheet({ open, openOnCopy, onToggleOpenOnCopy, onClose, onSaved }: Props) {
   const [byok, setByok] = useState<ByokSettings>(emptyByok)
   const [cloudModels, setCloudModels] = useState<{ id: string; name: string }[]>([])
   const [cloudModel, setCloudModel] = useState('')
@@ -393,6 +396,20 @@ export function SettingsSheet({ open, onClose, onSaved }: Props) {
               ) : null}
             </>
           ) : null}
+
+          {/* ---------- 复制行为 ---------- */}
+          <div className="side-title settings-block">
+            <span>复制行为</span>
+          </div>
+          <label className="check-row">
+            <input
+              type="checkbox"
+              checked={openOnCopy}
+              onChange={(e) => onToggleOpenOnCopy(e.target.checked)}
+            />
+            <span>复制后自动打开发布页</span>
+          </label>
+          <div className="field-hint">关掉后只复制；需要时点操作条上的「打开发布页」。</div>
 
           {/* ---------- Unsplash（可选） ---------- */}
           <details className="settings-unsplash">

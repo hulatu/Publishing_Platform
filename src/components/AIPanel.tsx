@@ -39,6 +39,7 @@ interface Props {
 
 const TONES: RewriteTone[] = ['original', 'light', 'native']
 
+/** 平台发布侧有硬上限的字段才显示上限，超了标红 */
 function LenBadge({ value, limit, unit }: { value: number; limit: number; unit: string }) {
   return (
     <span className={`thread-len ${value > limit ? 'over' : ''}`}>
@@ -258,7 +259,7 @@ export function AIPanel({
                       <span className="thread-no">
                         {i + 1}/{tweets.length}
                       </span>
-                      <LenBadge value={weightedLength(t)} limit={LIMITS.twitterWeighted} unit="加权" />
+                      <LenBadge value={weightedLength(t)} limit={LIMITS.twitterWeighted} unit="加权字符" />
                     </div>
                     <div style={{ fontSize: 'var(--fs-md)', lineHeight: 1.8, whiteSpace: 'pre-wrap' }}>{t}</div>
                     <div className="mt-2">

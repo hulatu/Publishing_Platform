@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="文章分发台">
-  <title>文章分发台</title>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="内容发布台">
+  <title>内容发布台</title>
   <rect width="512" height="512" rx="112" fill="#C0392B"/>
   <!-- 纸张：右上角切掉一块，再用半透明三角表示折过来的那一面 -->
   <path

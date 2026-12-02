@@ -10,8 +10,9 @@
 
 import type { Doc } from '../core/ir'
 import type { ArticleSection } from '../core/sections'
-import { charCount, splitSentences, truncateByChars, truncateByWeight } from '../core/cjk'
-import { LIMITS, type AIResultSet, type DigestSet, type RewriteId, type SectionDigest } from './types'
+import { charCount, splitSentences, splitThread, truncateByChars } from '../core/cjk'
+import { LIMITS } from './types'
+import type { AIResultSet, DigestSet, RewriteId, SectionDigest } from './types'
 
 /* ------------------------------------------------------------------ */
 /* 抽句                                                                 */
@@ -71,8 +72,7 @@ function summarizeSection(section: ArticleSection): string {
   const sentences = sentenceCandidates(section.bodyText)
 
   if (sentences.length === 0) {
-    const plain = section.bodyText.replace(/\s+/g, ' ').trim()
-    return truncateByChars(plain, 90, '…')
+    return section.bodyText.replace(/\s+/g, ' ').trim()
   }
 
   const ranked = sentences
@@ -92,16 +92,13 @@ function summarizeSection(section: ArticleSection): string {
   for (const cand of nearby) {
     if (charCount(out) >= 40 || used >= 3) break
     const joined = `${out}${/[。！？；]$/.test(out) ? '' : '。'}${cand.text}`
-    if (charCount(joined) > LIMITS.digestMax) continue
     // 已经有点东西了就别再吞一个长句，摘要会失控
     if (charCount(out) >= 25 && charCount(joined) > 95) continue
     out = joined
     used++
   }
 
-  out = out.replace(/\s+/g, ' ').trim()
-  if (charCount(out) > LIMITS.digestMax) out = truncateByChars(out, LIMITS.digestMax, '…')
-  return out
+  return out.replace(/\s+/g, ' ').trim()
 }
 
 /** 本地生成逐节摘要（结构与 AI 版本完全一致，便于直接替换） */
@@ -112,10 +109,10 @@ export function localDigest(sections: ArticleSection[]): DigestSet {
     summary: summarizeSection(s),
   }))
 
-  // 全篇一句话：取第一节摘要的第一句，去掉句末标点后压到 60 字内
+  // 全篇一句话：取第一节摘要的第一句，去掉句末标点
   const first = list[0]?.summary ?? ''
   const firstSentence = (splitSentences(first)[0] ?? first).replace(/\s+/g, ' ').trim()
-  const oneLiner = truncateByChars(firstSentence.replace(/[。！？；]$/, ''), LIMITS.oneLinerMax, '')
+  const oneLiner = firstSentence.replace(/[。！？；]$/, '')
 
   return { sections: list, oneLiner }
 }
@@ -177,9 +174,9 @@ function bulletSections(digest: DigestSet): SectionDigest[] {
 }
 
 /** 「小标题：说明」，说明里已经以标签开头时不再重复加冒号 */
-function bulletLine(s: SectionDigest, limit = 45): string {
+function bulletLine(s: SectionDigest): string {
   const label = shortLabel(s.heading)
-  const body = truncateByChars(s.summary, limit, '…')
+  const body = s.summary
   if (body.startsWith(label)) return `· ${body}`
   return `· ${label}：${body}`
 }
@@ -197,18 +194,22 @@ function buildXhs(digest: DigestSet, doc: Doc): AIResultSet['xhs'] {
 }
 
 function buildTwitter(digest: DigestSet): AIResultSet['twitter'] {
-  const head = truncateByWeight(digest.oneLiner, LIMITS.twitterBudget)
-  const thread = [head]
+  const thread = [digest.oneLiner]
 
   for (const s of bulletSections(digest)) {
-    thread.push(truncateByWeight(bulletLine(s, 90).replace(/^· /, ''), LIMITS.twitterBudget))
+    thread.push(bulletLine(s).replace(/^· /, ''))
     if (thread.length >= 7) break
   }
 
   const outro = buildOutro(digest)
-  if (outro) thread.push(truncateByWeight(outro, LIMITS.twitterBudget))
+  if (outro) thread.push(outro)
 
-  return { thread: thread.slice(0, 8) }
+  // 单条超过 280 加权字符就拆条，不截断内容
+  return {
+    thread: thread
+      .slice(0, 8)
+      .flatMap((t) => splitThread(t, LIMITS.twitterBudget).tweets),
+  }
 }
 
 function buildJike(digest: DigestSet): AIResultSet['jike'] {

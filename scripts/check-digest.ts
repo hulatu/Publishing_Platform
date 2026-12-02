@@ -4,9 +4,10 @@
  * 检查项：
  * - 每篇都能切出 1–12 节（上限约束）
  * - 每节标题不含 Hugo 锚点残留 {#...}
- * - 本地摘要非空、不超 130 字、不含换行
- * - oneLiner 不超 60 字、不含换行
- * - 小红书兜底正文带「· 」要点行，推特条数 3–8
+ * - 本地摘要非空、不含换行（摘要本身不设字数上限）
+ * - oneLiner 非空、不含换行
+ * - 小红书兜底正文带「· 」要点行且不超 1000 字
+ * - 推特条数 3–8，单条不超 280 加权字符
  */
 
 import { readdirSync, readFileSync } from 'node:fs'
@@ -55,10 +56,6 @@ for (const file of files) {
     problems.push(`${file}: oneLiner 为空`)
     fail++
   }
-  if (charCount(digest.oneLiner) > LIMITS.oneLinerMax) {
-    problems.push(`${file}: oneLiner ${charCount(digest.oneLiner)} 字，超 ${LIMITS.oneLinerMax}`)
-    fail++
-  }
   if (/[\r\n]/.test(digest.oneLiner)) {
     problems.push(`${file}: oneLiner 含换行`)
     fail++
@@ -70,10 +67,6 @@ for (const file of files) {
     if (!s.summary) {
       emptyDigests++
       problems.push(`${file}: 第 ${s.index} 节摘要为空`)
-      fail++
-    }
-    if (c > LIMITS.digestMax) {
-      problems.push(`${file}: 第 ${s.index} 节摘要 ${c} 字，超 ${LIMITS.digestMax}`)
       fail++
     }
     if (/[\r\n]/.test(s.summary)) {
@@ -106,7 +99,7 @@ for (const file of files) {
 }
 
 console.log(`扫描 ${files.length} 篇`)
-console.log(`  最多切出 ${maxSections} 节；最长单节摘要 ${maxDigest} 字（上限 ${LIMITS.digestMax}）`)
+console.log(`  最多切出 ${maxSections} 节；最长单节摘要 ${maxDigest} 字`)
 console.log(`  空摘要 ${emptyDigests} 处`)
 
 if (fail === 0) {

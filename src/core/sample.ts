@@ -10,7 +10,7 @@ slug: sample-multi-platform-publishing
 date: 2026-11-13
 categories: [示例]
 tags: [发布, 写作, 工具]
-summary: 用一篇示例文章，快速了解文章分发台的工作方式。
+summary: 用一篇示例文章，快速了解内容发布台的工作方式。
 ---
 
 这是一篇可以直接体验的示例文章。导入后，左侧可以选择不同平台，中间会显示对应平台的排版结果。

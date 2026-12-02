@@ -823,9 +823,9 @@ export default function App() {
     if (scrollRef.current) scrollRef.current.scrollTop = 0
   }, [platform])
 
-  // 一篇文章开一个标签页是常态，标题栏不能全叫「文章分发台」
+  // 一篇文章开一个标签页是常态，标题栏不能全叫「内容发布台」
   useEffect(() => {
-    document.title = doc?.meta.title ? `${doc.meta.title} · 文章分发台` : '文章分发台'
+    document.title = doc?.meta.title ? `${doc.meta.title} · 内容发布台` : '内容发布台'
   }, [doc?.meta.title])
 
   /** 清单里「去生成」要滚回顶部；单独拎出来是为了给它一个稳定的引用 */
@@ -1211,11 +1211,11 @@ export default function App() {
           type="button"
           className="brand"
           onClick={goHome}
-          aria-label="文章分发台，回到首页"
+          aria-label="内容发布台，回到首页"
           title="回到首页（当前文章会留在草稿箱）"
         >
           <img className="brand-icon" src="./icon.svg" alt="" width={26} height={26} />
-          <span className="brand-mark">文章分发台</span>
+          <span className="brand-mark">内容发布台</span>
         </button>
 
         <div className="topbar-spacer" />
@@ -1599,10 +1599,6 @@ export default function App() {
               rewriteCopyLabel={currentRewriteCopy?.label ?? null}
               zipping={zipping}
               openOnCopy={openOnCopy}
-              onToggleOpenOnCopy={(on) => {
-                setOpenOnCopy(on)
-                saveOpenOnCopy(on)
-              }}
               onCopyPrimary={doCopyPrimary}
               onCopyTitle={output?.title ? () => void copyTextOnly(output.title!, '标题') : undefined}
               onCopySource={doCopySource}
@@ -1623,6 +1619,11 @@ export default function App() {
       <Sheet id="settings" current={sheet}>
         <SettingsSheet
           open
+          openOnCopy={openOnCopy}
+          onToggleOpenOnCopy={(on) => {
+            setOpenOnCopy(on)
+            saveOpenOnCopy(on)
+          }}
           onClose={closeSheet}
           onSaved={(m, kind = 'success') => {
             setSettingsVersion((v) => v + 1)

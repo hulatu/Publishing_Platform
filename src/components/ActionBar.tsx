@@ -48,8 +48,8 @@ interface Props {
   rewriteCopyLabel: string | null
 
   zipping: boolean
+  /** 只在复制按钮上提示「会开新标签」；开关本身在设置面板 */
   openOnCopy: boolean
-  onToggleOpenOnCopy: (on: boolean) => void
 
   onCopyPrimary: () => void
   /** 标题与正文分离的平台（推特长文）单独复制标题 */
@@ -269,8 +269,6 @@ function ToolsMenu({
   output,
   busy,
   zipping,
-  openOnCopy,
-  onToggleOpenOnCopy,
   onCopySource,
   onDownload,
   onExportAll,
@@ -342,7 +340,6 @@ function ToolsMenu({
             >
               <span>按 H2 拆成多篇</span>
             </button>
-            <div className="action-more-sep" />
           </>
         ) : null}
 
@@ -357,16 +354,6 @@ function ToolsMenu({
             <span>批量生成改写平台</span>
           </button>
         ) : null}
-
-        <label className="action-more-check">
-          <input
-            type="checkbox"
-            aria-label="复制后自动打开发布页"
-            checked={openOnCopy}
-            onChange={(event) => onToggleOpenOnCopy(event.target.checked)}
-          />
-          <span>复制后自动打开发布页</span>
-        </label>
       </div>
     </details>
   )

@@ -8,7 +8,7 @@
  * 链接只认 http(s) 绝对地址 —— 相对路径不猜站点域名。
  */
 
-import { weightedLength } from './cjk'
+import { splitThread, weightedLength } from './cjk'
 import { LIMITS } from '../ai/types'
 
 /** 链接只认绝对地址；返回去掉首尾空白的原值，不合法返回 null */
@@ -23,9 +23,15 @@ export function absoluteHttpUrl(value: string | undefined | null): string | null
  * - 任一条已经包含该链接：原样返回，避免重复。
  * - 末条 + 空行 + 链接仍在单条预算内：追加到末条。
  * - 否则：新起一条「原文：链接」，不硬塞导致超长。
+ *
+ * 进入这里的每条先按 280 加权字符拆一遍：旧草稿或本地兜底可能带着超长条目，
+ * 展示和复制都必须落到平台能接受的范围内。
  */
 export function finalThread(thread: string[], sourceUrl?: string): string[] {
-  const tweets = thread.map((t) => t.trim()).filter(Boolean)
+  const tweets = thread
+    .map((t) => t.trim())
+    .filter(Boolean)
+    .flatMap((t) => splitThread(t, LIMITS.twitterBudget).tweets)
   if (tweets.length === 0) return []
 
   const url = absoluteHttpUrl(sourceUrl)
