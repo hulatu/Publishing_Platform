@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process'
-import { readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -27,16 +27,21 @@ function appVersion(): string {
 const version = appVersion()
 
 /**
- * 把版本号注入 public/sw.js。
+ * 把版本号与离线预缓存清单注入 public/sw.js。
  *
  * public/ 下的文件构建时原样复制，Vite 的 define 够不着它；
  * 而 generateBundle 里还看不到它（public 文件是写盘时才复制过去的），
  * 所以用 writeBundle：等 dist/sw.js 落盘后再读出来换掉占位符。
+ *
+ * 预缓存清单：jszip 是「导出全平台」的懒加载 chunk，不预缓存的话
+ * 断网第一次点导出必失败。文件名带内容哈希，只有构建完才能从
+ * dist/assets 里扫出来，在这里注入进 sw.js。
  */
 const swVersionPlugin: Plugin = {
   name: 'sw-version',
   writeBundle(options) {
-    const file = join(options.dir ?? 'dist', 'sw.js')
+    const dir = options.dir ?? 'dist'
+    const file = join(dir, 'sw.js')
     let text: string
     try {
       text = readFileSync(file, 'utf8')
@@ -47,7 +52,23 @@ const swVersionPlugin: Plugin = {
       console.warn('[sw-version] sw.js 里没有 __APP_VERSION__，版本号没注入')
       return
     }
-    writeFileSync(file, text.replaceAll('__APP_VERSION__', version))
+    const assetsDir = join(dir, 'assets')
+    const precache = existsSync(assetsDir)
+      ? readdirSync(assetsDir)
+          .filter((name) => /^jszip.*\.js$/.test(name))
+          .map((name) => `./assets/${name}`)
+      : []
+    // 占位符是 sw.js 数组里的一个带引号字符串，替换成「一串带引号的路径」，
+    // 外层的 [ ] 由 sw.js 自己提供；开发环境没替换时它会被 filter 滤掉。
+    writeFileSync(
+      file,
+      text
+        .replaceAll(
+          `'__PRECACHE_ASSETS_JSON__'`,
+          precache.map((url) => JSON.stringify(url)).join(', '),
+        )
+        .replaceAll('__APP_VERSION__', version),
+    )
   },
 }
 

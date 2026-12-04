@@ -113,6 +113,42 @@ export function ActionBar(props: Props) {
             </a>
           ) : null}
 
+          {/* 下载 / 导出全平台是转换模式的核心产出动作，提为一级按钮，别藏在「更多」里 */}
+          {kind === 'convert' && output ? (
+            <button
+              className="btn btn-sm"
+              onClick={props.onDownload}
+              title={`下载当前平台产物（${output.format === 'markdown' ? '.md' : '.html'}）`}
+            >
+              下载 {output.format === 'markdown' ? '.md' : '.html'}
+            </button>
+          ) : null}
+          {kind === 'convert' ? (
+            <button
+              className="btn btn-sm"
+              aria-label="导出全平台"
+              disabled={props.zipping}
+              onClick={props.onExportAll}
+              title="把当前文章按各平台格式打包成一个 zip"
+            >
+              {props.zipping ? <span className="spinner" /> : null}
+              {props.zipping ? '打包中…' : '导出全平台'}
+            </button>
+          ) : null}
+
+          {/* 批量生成是改写模式的核心动作（一次出全部平台），别藏在「更多」里 */}
+          {kind === 'rewrite' ? (
+            <button
+              className="btn btn-sm"
+              disabled={props.busy}
+              onClick={props.onGenerateAll}
+              title="一次性生成全部改写平台的文案（并发 2，约一分钟）"
+            >
+              {props.busy ? <span className="spinner" /> : null}
+              {props.busy ? '生成中…' : '批量生成'}
+            </button>
+          ) : null}
+
           <ToolsMenu {...props} />
         </div>
       ) : null}
@@ -264,13 +300,8 @@ function RewriteActions({
 function ToolsMenu({
   kind,
   output,
-  busy,
-  zipping,
   onCopySource,
-  onDownload,
-  onExportAll,
   onSplitExport,
-  onGenerateAll,
 }: Props) {
   /** 菜单项点完就收起：<details> 不会自己关 */
   const closeMenu = (event: MouseEvent<HTMLElement>) => {
@@ -293,10 +324,7 @@ function ToolsMenu({
         event.currentTarget.querySelector('summary')?.focus()
       }}
     >
-      <summary className="btn btn-sm">
-        {zipping ? <span className="spinner" /> : null}
-        {zipping ? '打包中…' : '更多'}
-      </summary>
+      <summary className="btn btn-sm">更多</summary>
       <div className="action-more-menu">
         {kind === 'convert' && output ? (
           <>
@@ -314,24 +342,6 @@ function ToolsMenu({
             <button
               onClick={(event) => {
                 closeMenu(event)
-                onDownload()
-              }}
-            >
-              <span>下载 {output.format === 'markdown' ? '.md' : '.html'}</span>
-            </button>
-            <button
-              aria-label="导出全平台"
-              disabled={zipping}
-              onClick={(event) => {
-                closeMenu(event)
-                onExportAll()
-              }}
-            >
-              <span>{zipping ? '正在打包…' : '导出全平台'}</span>
-            </button>
-            <button
-              onClick={(event) => {
-                closeMenu(event)
                 onSplitExport()
               }}
             >
@@ -339,19 +349,8 @@ function ToolsMenu({
             </button>
           </>
         ) : null}
-
-        {kind === 'rewrite' ? (
-          <button
-            disabled={busy}
-            onClick={(event) => {
-              closeMenu(event)
-              onGenerateAll()
-            }}
-          >
-            <span>批量生成改写平台</span>
-          </button>
-        ) : null}
       </div>
     </details>
   )
 }
+

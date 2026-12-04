@@ -23,12 +23,23 @@ const RUNTIME = `runtime-${VERSION}`
 // 只预缓存入口：assets 的哈希写在 index.html 里，构建时才知道
 const SHELL_URLS = ['./', './index.html', './site.webmanifest']
 
+// 懒加载但离线也要能用的 chunk：jszip（「导出全平台」打包 zip 用）。
+// 文件名带内容哈希，只有构建完才知道，所以构建时由 vite.config.ts 的
+// sw-version 插件扫 dist 注入；开发环境下占位符不会被替换，过滤后为空数组。
+const PRECACHE_ASSETS = ['__PRECACHE_ASSETS_JSON__'].filter((u) => u.startsWith('./'))
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
     // 不在这里 skipWaiting：写作工具经常一开就是一整天，
     // 新 SW 立刻接管会删掉旧版本缓存，旧页面随后懒加载的 chunk 可能就 404 了。
     // 等页面提示「新版本可用」，用户点刷新时再通过 message 切换。
-    caches.open(SHELL).then((cache) => cache.addAll(SHELL_URLS)),
+    caches.open(SHELL).then((cache) =>
+      cache.addAll(SHELL_URLS).then(() =>
+        // addAll 只要有一条 404 就整批失败，这里逐条装、失败互不拖累；
+        // 预缓存没装上也不该拦住 SW 安装（在线时 jszip 照常网络加载）。
+        Promise.allSettled(PRECACHE_ASSETS.map((url) => cache.add(url))),
+      ),
+    ),
   )
 })
 

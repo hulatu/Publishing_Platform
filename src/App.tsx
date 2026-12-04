@@ -1210,6 +1210,9 @@ export default function App() {
         >
           <img className="brand-icon" src="./icon.svg" alt="" width={26} height={26} />
           <span className="brand-mark">内容发布台</span>
+          <span className="brand-tagline">
+            把一篇 Markdown，转成公众号 / 知乎 / 小红书等多个平台的发布格式
+          </span>
         </button>
 
         <div className="topbar-spacer" />
@@ -1263,6 +1266,20 @@ export default function App() {
           </button>
         ) : null}
 
+        {/* 草稿箱常驻入口：回到首页/关页面前文章会自动留在这里，别让用户找不到稿子 */}
+        <button
+          className="btn btn-sm btn-quiet drafts-chip"
+          onClick={() => {
+            setDrafts(listDrafts())
+            setSheet('drafts')
+          }}
+          title="草稿箱：每篇文章会自动保存到这里"
+          aria-label={`打开草稿箱，${drafts.length} 篇草稿`}
+        >
+          <span>草稿</span>
+          {drafts.length > 0 ? <span className="drafts-count">{drafts.length}</span> : null}
+        </button>
+
         <details
           className="topbar-tools"
           onBlur={(e) => {
@@ -1294,16 +1311,6 @@ export default function App() {
               onClick={() => setSheet('recovery')}
             >
               <span>故障排查</span>
-            </button>
-            <button
-              aria-label="打开草稿箱"
-              data-return-focus=".topbar-tools-trigger"
-              onClick={() => {
-                setDrafts(listDrafts())
-                setSheet('drafts')
-              }}
-            >
-              <span>草稿{drafts.length > 0 ? ` ${drafts.length}` : ''}</span>
             </button>
             <button
               aria-label="打开设置"

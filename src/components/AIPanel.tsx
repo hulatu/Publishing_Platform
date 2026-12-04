@@ -39,10 +39,12 @@ interface Props {
 
 const TONES: RewriteTone[] = ['original', 'light', 'native']
 
-/** 平台发布侧有硬上限的字段才显示上限，超了标红 */
+/** 平台发布侧有硬上限的字段才显示上限：≥85% 预警转黄，超了标红 */
 function LenBadge({ value, limit, unit }: { value: number; limit: number; unit: string }) {
+  const over = value > limit
+  const near = !over && value > limit * 0.85
   return (
-    <span className={`thread-len ${value > limit ? 'over' : ''}`}>
+    <span className={`thread-len ${over ? 'over' : near ? 'warn' : ''}`}>
       {value} / {limit} {unit}
     </span>
   )
