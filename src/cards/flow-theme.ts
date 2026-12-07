@@ -22,6 +22,22 @@ export function flowHtmlTheme(theme: CardTheme, m: Metrics, bodyH: number): Html
   const line = `${theme.line}`
   const imgMax = Math.max(140, Math.round(bodyH - 90))
 
+  /**
+   * 2026-12-07：正文图片与文字同宽，且一律块级。
+   * 原来 width:auto 会按原图尺寸显示，小图缩在版心中间、和正文不齐；
+   * 改成撑满一栏后，横图与段落左右边缘对齐。
+   * 超高图由 max-height 兜住，object-fit: contain 保证不变形。
+   */
+  const imgStyle: StyleMap = {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+    'max-height': `${imgMax}px`,
+    'object-fit': 'contain',
+    margin: `0 0 ${p(g(m, 12))}`,
+    'border-radius': '4px',
+  }
+
   const listStyle: StyleMap = {
     margin: `0 0 ${p(g(m, 12))}`,
     'padding-left': '1.35em',
@@ -100,25 +116,12 @@ export function flowHtmlTheme(theme: CardTheme, m: Metrics, bodyH: number): Html
       'font-size': '0.72em',
       'font-weight': '600',
     },
-    imgBlock: {
-      display: 'block',
-      /* 2026-12-07：正文图片与文字同宽。
-         原来 width:auto 会按原图尺寸显示，小图缩在版心中间、和正文不齐；
-         改成撑满一栏后，横图与段落左右边缘对齐。
-         超高图由 max-height 兜住，object-fit: contain 保证不变形。 */
-      width: '100%',
-      height: 'auto',
-      'max-height': `${imgMax}px`,
-      'object-fit': 'contain',
-      margin: `0 0 ${p(g(m, 12))}`,
-      'border-radius': '4px',
-    },
-    imgInline: {
-      'max-width': '100%',
-      'max-height': '180px',
-      'vertical-align': 'middle',
-      'border-radius': '3px',
-    },
+    imgBlock: imgStyle,
+    /* 段落内的图片也按块级、整栏宽处理。
+       典型写法是 `![截图](x)` 下一行紧跟 `[链接](y)`：Markdown 里两者仍在
+       同一段，图片若是 inline，链接就会挤在图片右边（周刊里的「Dia 浏览器」
+       就是这样）。display:block 让图片独占一行，后面的文字自然落到下一行。 */
+    imgInline: imgStyle,
     caption: {
       'text-align': 'center',
       'font-size': p(fs(m, 11.5)),
