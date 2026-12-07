@@ -109,6 +109,11 @@ export interface HtmlRenderOptions {
    */
   figureImages?: boolean
   /**
+   * 是否输出图片说明（figureImages 开时是 figcaption，否则是 alt / 文件名）。
+   * 默认输出；图文分页传 false —— 正文页只保留图片本身，不重复 alt。
+   */
+  imageCaptions?: boolean
+  /**
    * figure 上的 class（figureImages 打开时生效）。
    *
    * 少数派编辑器是 CKEditor，它的图片组件只认 `figure.image` —— 少了这个 class，
@@ -333,13 +338,13 @@ function renderFigure(img: { src: string; alt: string }, ctx: Ctx): string {
   // 少数派那一路：保持 figure > img + figcaption 的同构结构，编辑器才会把
   // 这段文字当成图片自己的图注，而不是图下方一段普通正文。
   if (opts.figureImages) {
-    const cap = img.alt.trim()
+    const cap = opts.imageCaptions === false ? '' : img.alt.trim()
     const caption = cap ? `<figcaption${attr(theme.caption)}>${escapeHtml(cap)}</figcaption>` : ''
     const cls = opts.figureClass ? ` class="${escapeHtml(opts.figureClass)}"` : ''
     return `<figure${cls}>${el}${caption}</figure>`
   }
 
-  const name = imageCaption(img.src, img.alt)
+  const name = opts.imageCaptions === false ? '' : imageCaption(img.src, img.alt)
 
   if (!name) {
     return `<${wrapper} style="margin:0 0 1.6em;text-align:center;">${el}</${wrapper}>`

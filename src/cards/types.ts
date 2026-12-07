@@ -15,13 +15,6 @@ export interface CardSpec {
   /** 副文字：封面摘要 / 结尾标签 */
   subtitle?: string
   /**
-   * 封面页配图（data URL）。
-   * 取文章第一张图，等 useFlowImages 取回并解码后再装配，导出时不会裂图。
-   */
-  coverImage?: string
-  /** 封面配图的 alt，用作无障碍文本 */
-  coverAlt?: string
-  /**
    * 正文页：该大节的完整 HTML。
    * 同一大节的所有页共享同一个字符串，页码只移动多栏流的 left 偏移。
    */

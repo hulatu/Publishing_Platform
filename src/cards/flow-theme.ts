@@ -210,6 +210,8 @@ export function flowHtmlOptions(
     linkMode: 'inline',
     target: 'web',
     figureImages: true,
+    // 正文页只放图片，不再把 alt 渲染成图注
+    imageCaptions: false,
     quoteTag: 'blockquote',
     fnTitle: '注释',
     fnNumbers: extra?.fnNumbers,

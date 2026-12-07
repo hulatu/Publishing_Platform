@@ -18,7 +18,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { POSTS } from './posts-dir'
 import { parseArticle } from '../src/core/parse'
-import type { Block, Doc } from '../src/core/ir'
+import type { Block, Doc, Inline } from '../src/core/ir'
 import { inlineText } from '../src/core/ir'
 import { charCount } from '../src/core/cjk'
 import { renderHtml } from '../src/core/html-inline'
@@ -65,6 +65,37 @@ function htmlToText(html: string): string {
     .trim()
 }
 
+/**
+ * 正文片段的取词口径：跳过图片。
+ * 图文正文不再输出 alt 图注，`inlineText` 会把 alt 算进文本，比对就会假失败。
+ */
+function textWithoutImages(nodes: Inline[]): string {
+  let out = ''
+  for (const n of nodes) {
+    switch (n.t) {
+      case 'text':
+      case 'code':
+        out += n.v
+        break
+      case 'strong':
+      case 'em':
+      case 'del':
+      case 'link':
+        out += textWithoutImages(n.c)
+        break
+      case 'br':
+        out += '\n'
+        break
+      case 'html':
+        out += n.raw.replace(/<[^>]+>/g, '')
+        break
+      default:
+        break
+    }
+  }
+  return out
+}
+
 /** 每块取一小段稳定的文字，用它检查「内容有没有丢」 */
 function snippets(block: Block): string[] {
   const out: string[] = []
@@ -75,7 +106,7 @@ function snippets(block: Block): string[] {
   switch (block.t) {
     case 'heading':
     case 'p':
-      add(inlineText(block.inline))
+      add(textWithoutImages(block.inline))
       break
     case 'code':
       add(block.text)

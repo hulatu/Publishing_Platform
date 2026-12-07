@@ -241,68 +241,8 @@ function Shell({
 /* 封面                                                               */
 /* ------------------------------------------------------------------ */
 
-/**
- * 封面：有配图时是「图片 + 标题」的简约版，没有图才退回标题 + 摘要。
- *
- * 图片占正文区的大部分高度，标题压在图片下方；摘要不再上封面 ——
- * 封面只留「一张图 + 一句话」，读者扫一眼就知道这篇讲什么。
- * 图用 object-fit: cover 裁切填满，不同比例的图都不会把版心撑破。
- */
+/** 封面只放标题与摘要，不做配图。 */
 function CoverCard({ spec, theme, m }: { spec: CardSpec; theme: CardTheme; m: Metrics }) {
-  if (spec.coverImage) {
-    const titleSize = fitFontSize(spec.title, fs(m, 34), fs(m, 21), TITLE_THRESHOLDS)
-    return (
-      <Shell spec={spec} theme={theme} m={m}>
-        <div
-          style={{
-            flex: 1,
-            minHeight: 0,
-            display: 'flex',
-            flexDirection: 'column',
-          }}
-        >
-          <div
-            style={{
-              flex: 1,
-              minHeight: 0,
-              borderRadius: 6,
-              overflow: 'hidden',
-              background: theme.tint,
-            }}
-          >
-            <img
-              src={spec.coverImage}
-              alt={spec.coverAlt ?? ''}
-              style={{
-                width: '100%',
-                height: '100%',
-                objectFit: 'cover',
-                display: 'block',
-              }}
-            />
-          </div>
-          <div
-            style={{
-              flexShrink: 0,
-              marginTop: g(m, 22),
-              maxHeight: Math.round(m.contentH * 0.34),
-              overflow: 'hidden',
-              fontFamily: SERIF,
-              fontSize: titleSize,
-              lineHeight: 1.3,
-              letterSpacing: 0.02 * titleSize,
-              fontWeight: 500,
-              color: theme.ink,
-              textWrap: 'balance',
-            }}
-          >
-            {spec.title}
-          </div>
-        </div>
-      </Shell>
-    )
-  }
-
   const titleSize = fitFontSize(spec.title, fs(m, 45), fs(m, 26), TITLE_THRESHOLDS)
   return (
     <Shell spec={spec} theme={theme} m={m}>
