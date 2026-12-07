@@ -73,7 +73,10 @@ export function flowHtmlTheme(theme: CardTheme, m: Metrics, bodyH: number): Html
     p: {
       margin: `0 0 ${p(g(m, 12))}`,
       'line-height': '1.9',
-      'text-align': 'justify',
+      /* 左对齐：与公众号主题同一口径。图文正文是多栏流，栏底被截断的
+         行仍会被 justify 撑满，换行点不同时字距忽宽忽窄；中文没有单词
+         边界，无法靠词间距吸收这些差异，只能整体退到左对齐。 */
+      'text-align': 'left',
     },
     strong: { 'font-weight': '650' },
     em: { 'font-style': 'italic' },
@@ -99,11 +102,15 @@ export function flowHtmlTheme(theme: CardTheme, m: Metrics, bodyH: number): Html
     },
     imgBlock: {
       display: 'block',
-      'max-width': '100%',
-      'max-height': `${imgMax}px`,
-      width: 'auto',
+      /* 2026-12-07：正文图片与文字同宽。
+         原来 width:auto 会按原图尺寸显示，小图缩在版心中间、和正文不齐；
+         改成撑满一栏后，横图与段落左右边缘对齐。
+         超高图由 max-height 兜住，object-fit: contain 保证不变形。 */
+      width: '100%',
       height: 'auto',
-      margin: '0 auto',
+      'max-height': `${imgMax}px`,
+      'object-fit': 'contain',
+      margin: `0 0 ${p(g(m, 12))}`,
       'border-radius': '4px',
     },
     imgInline: {

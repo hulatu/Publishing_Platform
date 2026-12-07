@@ -31,6 +31,9 @@ export interface FlowSettings {
   showKicker?: boolean
   showMark?: boolean
   showFooter?: boolean
+  /** 封面配图（已转成 data URL）；没有图时封面退回标题 + 摘要 */
+  coverImage?: string
+  coverAlt?: string
 }
 
 function formatDate(raw?: string): string {
@@ -87,6 +90,8 @@ export function buildFlowPages(doc: Doc, groups: PagedGroup[], settings: FlowSet
       title: doc.meta.title,
       subtitle: doc.meta.summary || undefined,
       kicker,
+      coverImage: settings.coverImage,
+      coverAlt: settings.coverAlt,
       ...common,
     },
   ]

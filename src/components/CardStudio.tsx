@@ -19,7 +19,7 @@ import { flowHtmlOptions } from '../cards/flow-theme'
 import { metricsOf, topRowHeight } from '../cards/metrics'
 import { CardRenderer } from '../cards/templates'
 import { cardThemes, getCardTheme } from '../cards/themes'
-import { resolveImages, useFlowImages } from '../cards/useFlowImages'
+import { collectFlowImages, resolveImages, useFlowImages } from '../cards/useFlowImages'
 import {
   cardFileName,
   cardNo,
@@ -210,6 +210,10 @@ export function CardStudio({
       })
 
       el.innerHTML = ''
+      // 封面取文章第一张图。取不到的图不放占位图 —— 封面宁可退回
+      // 「标题 + 摘要」，也别用一块灰底加「图片未能载入」当门面。
+      const cover = collectFlowImages(doc.blocks)[0]
+      const coverFailed = cover ? images.failures.some((f) => f.src === cover.src) : false
       const next = buildFlowPages(doc, paged, {
         themeId: cardThemeId,
         siteName,
@@ -218,6 +222,8 @@ export function CardStudio({
         showKicker,
         showMark,
         showFooter,
+        coverImage: cover && !coverFailed ? images.map.get(cover.src) : undefined,
+        coverAlt: cover?.alt,
       })
       setPages(next)
       setPageIndex((i) => Math.min(i, Math.max(0, next.length - 1)))

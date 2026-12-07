@@ -446,7 +446,12 @@ function buildTheme(spec: ThemeSpec): HtmlTheme {
       margin: '0 0 1.4em',
       'line-height': spec.lineHeight ?? '1.75',
       'letter-spacing': spec.letterSpacing ?? '0.5px',
-      'text-align': 'justify',
+      /* 2026-12-07 由 justify 改为 left。
+         中文没有空格分词，两端对齐只能把剩余宽度摊进每个汉字之间，
+         各行的分摊量不同，末行尤其明显；微信编辑器还会重写/剥离
+         text-align-last，粘贴后最后一行常被强行拉开。移动端阅读里
+         左对齐的字距始终一致，右边缘参差反而更好读。 */
+      'text-align': 'left',
       ...(spec.indent ? { 'text-indent': '2em' } : {}),
     },
 
