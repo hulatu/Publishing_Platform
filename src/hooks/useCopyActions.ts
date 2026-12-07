@@ -239,7 +239,7 @@ export function useCopyActions({
    * 全部转换平台，文件名带序号，解压后按名称排序就是侧栏的顺序。
    *
    * 转换平台之外，**已经生成**的 AI 文案也一起放进 `ai/`（不重新调模型，
-   * 未生成 / 生成中的平台跳过）；配图是 PNG，走各自的导出入口。
+   * 未生成 / 生成中的平台跳过）；图文是 PNG，走各自的导出入口。
    * 隐藏的平台不导 —— 隐藏本来就表示「我不发这家」。 */
   const doExportAllPlatforms = useCallback(async () => {
     if (!doc) return

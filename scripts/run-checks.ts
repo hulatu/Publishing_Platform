@@ -21,7 +21,6 @@ const CHECKS = [
   'themes',
   'darkmode',
   'cards',
-  'cardstore',
   'ledger',
   'compliance',
   'titles',

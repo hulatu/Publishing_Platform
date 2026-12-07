@@ -267,7 +267,7 @@ export default function App() {
 
   /* ---------------- AI：状态与编排 ---------------- */
   /**
-   * 章节切分。摘要、配图、发布轨道都按它走 ——
+   * 章节切分。摘要、图文、发布轨道都按它走 ——
    * 必须排在 useAIJobs 之前，因为它就是这个 hook 的入参。
    */
   const sections = useMemo(() => (doc ? splitSections(doc) : []), [doc])
@@ -750,7 +750,7 @@ export default function App() {
     setBodyDraft('')
     setBodyDirty(false)
     setArticleKey('')
-    // 首页是默认的三栏工作区：从配图卡片回来时不能停在 card-mode（那里没有粘贴正文的中栏）
+    // 首页是默认的三栏工作区：从图文回来时不能停在 card-mode（那里没有粘贴正文的中栏）
     setPlatform('wechat')
     setMobilePane('edit')
     setLedgerFocusPlatform('')
@@ -868,7 +868,7 @@ export default function App() {
   const currentPlatformMeta = useMemo(() => {
     if (kind === 'convert') return convertPlatforms.find((p) => p.id === platform)
     if (kind === 'rewrite') return rewritePlatforms.find((p) => p.id === platform)
-    return { id: 'cards', name: '配图卡片', hint: '文字卡片 · 导出 PNG', limits: '小红书 3:4' }
+    return { id: 'cards', name: '图文', hint: '全文分页 · 导出 PNG', limits: '小红书 3:4' }
   }, [platform, kind])
 
   const navStatus = useMemo(() => {
@@ -968,7 +968,7 @@ export default function App() {
       void copyPlainText(currentRewriteCopy.text, currentRewriteCopy.label)
       return
     }
-    toast('配图卡片请点「导出 PNG」', 'info')
+    toast('图文请点「导出这张」或「全部导出」', 'info')
   }, [kind, doCopyPrimary, currentRewriteCopy, copyPlainText, toast])
 
   const readiness = useReadiness({
@@ -1442,7 +1442,7 @@ export default function App() {
                   aria-keyshortcuts="BracketLeft BracketRight"
                   title="按 [ / ] 切换平台"
                 >
-                  配图卡片
+                  图文
                 </h1>
               </div>
               <div className="preview-toolbar-actions">{previewActions}</div>
@@ -1562,9 +1562,6 @@ export default function App() {
                       <Suspense fallback={<p>加载中…</p>}>
                       <CardStudio
                         doc={doc}
-                        articleKey={articleKey}
-                        sections={sections}
-                        summaries={digest.digest?.sections ?? null}
                         cardThemeId={cardThemeId}
                         onThemeChange={setCardTheme}
                         siteName={siteName}

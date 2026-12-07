@@ -159,9 +159,9 @@ export const rewritePlatforms = [
 
 export const cardPlatform = {
   id: 'cards',
-  name: '配图卡片',
+  name: '图文',
   kind: 'card' as const,
-    hint: '文字卡片 · 导出 PNG',
+  hint: '全文分页 · 导出 PNG',
 }
 
 export const allPlatforms = [...convertPlatforms, ...rewritePlatforms, cardPlatform]
@@ -182,7 +182,7 @@ export interface PlatformGroup {
 export const platformGroups: PlatformGroup[] = [
   { id: 'convert', label: '直接转换', list: convertPlatforms },
   { id: 'rewrite', label: 'AI 改写', list: rewritePlatforms },
-  { id: 'card', label: '配图', list: [cardPlatform] },
+  { id: 'card', label: '图文', list: [cardPlatform] },
 ]
 
 function getConvertPlatform(id: string): ConvertPlatform | undefined {

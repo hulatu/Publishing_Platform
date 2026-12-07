@@ -123,6 +123,20 @@ export interface HtmlRenderOptions {
   quoteTag?: 'section' | 'blockquote'
   refsTitle?: string
   fnTitle?: string
+  /**
+   * 全文脚注编号（id → 序号）。
+   *
+   * 图文分页会把每个 `##` 大节单独渲染成一段 HTML；如果每次都从 1 开始，
+   * 后面的大节又会出现 `[注1]`。由调用方按全文首次出现顺序算好传进来。
+   */
+  fnNumbers?: ReadonlyMap<string, number>
+  /**
+   * 文末脚注的输出顺序。提供时替代本次渲染中收集到的 `fnOrder`。
+   *
+   * 分页场景里只有最后一个大节带 `fn` 定义，其余大节传空数组，
+   * 避免每个大节都在末尾重复输出一遍注释。
+   */
+  footnoteOrder?: string[]
 }
 
 interface Ctx {
@@ -187,8 +201,12 @@ function renderInline(nodes: Inline[], ctx: Ctx): string {
         break
 
       case 'fnref': {
-        if (!ctx.fnOrder.includes(n.id)) ctx.fnOrder.push(n.id)
-        const idx = ctx.fnOrder.indexOf(n.id) + 1
+        // 分页时由调用方给全文编号；单独渲染时退回本地顺序
+        let idx = ctx.opts.fnNumbers?.get(n.id)
+        if (idx === undefined) {
+          if (!ctx.fnOrder.includes(n.id)) ctx.fnOrder.push(n.id)
+          idx = ctx.fnOrder.indexOf(n.id) + 1
+        }
         // 脚注用 [注n]，和外链的 [n] 区分开 —— 两边都从 1 开始编，
         // 不区分的话同一篇文章里会出现两个 [1]，一个是注释、一个是参考链接
         out += `<sup${attr(theme.linkMark)}>[注${idx}]</sup>`
@@ -479,10 +497,12 @@ function renderRefs(ctx: Ctx): string {
 }
 
 function renderFootnotes(ctx: Ctx): string {
-  if (ctx.fnOrder.length === 0) return ''
+  // 分页时只有最后一个大节输出定义；前面的节传 [] 抑制这一段
+  const order = ctx.opts.footnoteOrder ?? ctx.fnOrder
+  if (order.length === 0) return ''
   const { theme, opts } = ctx
   const title = `<section${attr(theme.fnTitle)}>${escapeHtml(opts.fnTitle ?? '注释')}</section>`
-  const items = ctx.fnOrder
+  const items = order
     .map((id, i) => {
       const fn = ctx.fnMap.get(id)
       const text = fn ? blocksToText(fn.children) : ''

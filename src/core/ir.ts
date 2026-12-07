@@ -107,7 +107,7 @@ export function inlineText(nodes: Inline[]): string {
 }
 
 /** 深度遍历所有 inline 节点 */
-function walkInlines(nodes: Inline[], fn: (n: Inline) => void): void {
+export function walkInlines(nodes: Inline[], fn: (n: Inline) => void): void {
   for (const n of nodes) {
     fn(n)
     if (n.t === 'strong' || n.t === 'em' || n.t === 'del' || n.t === 'link') {

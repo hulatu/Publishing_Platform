@@ -96,7 +96,25 @@ async function fetchOnce(url: string): Promise<Blob> {
  * 只重试超时：CORS 被拦和网络失败在浏览器里都是同一个 TypeError，
  * 分不出来，重试也是白等 15 秒。而超时是明确信号 —— 图床慢一下很常见。
  */
-export async function fetchImage(url: string): Promise<Blob> {
+export interface FetchImageOptions {
+  /**
+   * 先走同源代理。
+   *
+   * 图文分页会在打开页面前把所有图片取完；直连被 CORS 拦时，浏览器要等
+   * 一秒左右才报错，十几张图叠起来就是几十秒白屏。代理是同一个域名，
+   * 生产环境通常很快。代理不可用（本地没跑 Functions）时自动回退直连。
+   */
+  preferProxy?: boolean
+}
+
+export async function fetchImage(url: string, opts?: FetchImageOptions): Promise<Blob> {
+  if (opts?.preferProxy) {
+    try {
+      return await fetchOnce(PROXY + encodeURIComponent(url))
+    } catch {
+      // 代理不可用或返回的不是图片，继续走下面的直连
+    }
+  }
   try {
     try {
       return await fetchOnce(url)

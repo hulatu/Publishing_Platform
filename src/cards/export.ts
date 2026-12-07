@@ -158,7 +158,7 @@ export async function exportCardsAsZip(
 /** 生成安全的文件名 */
 export function safeFileName(name: string): string {
   const cleaned = name.replace(/[\\/:*?"<>|]/g, '-').replace(/\s+/g, ' ').trim().slice(0, 60)
-  // 标题全被过滤掉时别产出「-配图.zip」这种以连字符开头的名字
+  // 标题全被过滤掉时别产出「-图文.zip」这种以连字符开头的名字
   return cleaned || '未命名'
 }
 
@@ -175,9 +175,12 @@ const NAME_TITLE_MAX = 16
 /** 小节标题同理，而且它本身就是文件名里最容易失控的部分 */
 const NAME_SECTION_MAX = 18
 
-/** 编号：补零到两位，否则按名称排序时 10 会排到 2 前面 */
-export function cardNo(n: number): string {
-  return String(n).padStart(2, '0')
+/**
+ * 编号：至少补零到两位，否则按名称排序时 10 会排到 2 前面。
+ * 总页数超过 99 时按总页数的位数加宽，100 页以上也不会退化成字典序错误。
+ */
+export function cardNo(n: number, total = 99): string {
+  return String(n).padStart(Math.max(2, String(total).length), '0')
 }
 
 /** 断句用的标点：截断时优先在这里断开，别把词切成两半 */
@@ -197,24 +200,28 @@ function clip(text: string, n: number): string {
 }
 
 /**
- * 单张卡片导出的文件名（不含扩展名），形如「01-标题-封面」「04-标题-小节标题」。
+ * 单页导出的文件名（不含扩展名），形如「01-标题-封面」「04-标题-小节标题」
+ * 「05-标题-小节标题-续」。
  *
- * 一套图是「封面 → 各小节 → 结尾」，上传时要按顺序挑，可卡片上的页码
- * （01 / 08）只印在图里 —— 挑文件的时候看不见。所以编号必须进文件名，
+ * 一套图是「封面 → 正文页 → 结尾」，上传时要按顺序挑，可页码（01 / 12）
+ * 只印在图里 —— 挑文件的时候看不见。所以编号必须进文件名，
  * 而且要补零：文件管理器和小红书的多选都按名称排序，`10` 排在 `2` 前面
  * 就全乱了。编号放最前面而不是紧跟标题，是因为文件名一旦被文件选择器
  * 截断，末尾的编号会先没；放最前面无论怎么截都还在。
  */
 export function cardFileName(
-  spec: Pick<CardSpec, 'layout' | 'title'>,
+  spec: Pick<CardSpec, 'layout' | 'title' | 'sectionTitle' | 'groupPage'>,
   /** 从 0 开始的卡片序号 */
   index: number,
   articleTitle: string,
+  /** 总页数：决定编号补几位 */
+  total?: number,
 ): string {
   const head = clip(safeFileName(articleTitle), NAME_TITLE_MAX).trim() || '未命名'
+  const section = spec.sectionTitle ? safeFileName(spec.sectionTitle) : safeFileName(spec.title)
   const tail =
-    spec.layout === 'section'
-      ? clip(safeFileName(spec.title), NAME_SECTION_MAX).trim() || layoutNames.section
+    spec.layout === 'flow'
+      ? `${clip(section, NAME_SECTION_MAX).trim() || layoutNames.flow}${(spec.groupPage ?? 0) > 0 ? '-续' : ''}`
       : layoutNames[spec.layout]
-  return `${cardNo(index + 1)}-${head}-${tail}`
+  return `${cardNo(index + 1, total)}-${head}-${tail}`
 }

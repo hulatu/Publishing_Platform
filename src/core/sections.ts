@@ -25,7 +25,7 @@ export interface ArticleSection {
   bodyText: string
   /**
    * 该节正文去掉标题后的纯文本。
-   * 配图卡片的摘要用它 —— bodyText 里夹着三级标题，直接抽句子会得到
+   * 逐节摘要用它 —— bodyText 里夹着三级标题，直接抽句子会得到
    * 「科研 作为一个工科研究生……」这种把标题粘进正文的句子。
    */
   proseText: string

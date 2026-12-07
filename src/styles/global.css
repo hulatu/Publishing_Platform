@@ -133,7 +133,7 @@
   --editor-w: clamp(340px, 30vw, 460px);
 
   /* 预览区的阅读列宽。提示条、折叠清单、源码卡片、富文本预览、Markdown 预览、
-     改写/配图面板全用这一个值 —— 原先分别是 780 / 780 / 780 / 720 / 760 / 820，
+     改写/图文面板全用这一个值 —— 原先分别是 780 / 780 / 780 / 720 / 760 / 820，
      同一列里出现三个宽度，往下滚的时候左右边缘一跳一跳的。 */
   --read-w: 780px;
 
@@ -400,7 +400,7 @@ select {
   min-height: 0;
 }
 
-/* 配图卡片不需要 Markdown 编辑器：收掉中栏，把编辑 + 预览的宽度
+/* 图文不需要 Markdown 编辑器：收掉中栏，把编辑 + 预览的宽度
    全交给卡片工坊。左栏仍保留，用来切平台和改文章信息。 */
 .app-body.card-mode {
   grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
@@ -411,7 +411,7 @@ select {
 }
 
 /* 卡片页没有单独的 .main-head：预览工具栏兼任页面 header，
-   「配图卡片」直接作为 h1，省掉重复的一层标题。 */
+   「图文」直接作为 h1，省掉重复的一层标题。 */
 .card-main .preview-toolbar {
   /* 卡片页没有 .main-head，这条工具栏就是页标题：和别页的 58px 头部同高 */
   min-height: var(--pane-head-h);
@@ -950,11 +950,6 @@ select {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
-}
-
-/* 署名 / 小标签 / 日期：检查器拉宽后三格并排 */
-.studio .field-row-3 {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
 .field-label {
@@ -2326,11 +2321,11 @@ select {
   padding-left: 1.2em;
 }
 
-/* ---------- 面板卡片（改写 / 配图） ---------- */
+/* ---------- 面板卡片（改写 / 图文） ---------- */
 
 .panel-card {
   /* 原来是写死的 820px，而同一列里的提示条 / 折叠清单 / 源码卡片都是 --read-w 780。
-     820 比 780 宽 40px，切到「改写」或「配图」时整列会突然横向撑开一下。
+     820 比 780 宽 40px，切到「改写」或「图文」时整列会突然横向撑开一下。
      阅读列只有一个宽度，卡片也得是它。 */
   max-width: var(--read-w);
   margin: 0 auto;
@@ -3394,14 +3389,6 @@ select {
   }
 }
 
-.studio-inspector-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-
 /* 中栏跟着滚动：右栏表单很长，预览与导出按钮不该被滚出视野 */
 .studio-stage {
   grid-area: stage;
@@ -3440,6 +3427,78 @@ select {
   box-shadow: 0 0 0 2px var(--studio-brand);
 }
 
+/* 首次进入 / 换字号时还没排好版，别让预览区塌成一条线 */
+.studio-empty {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-5);
+  text-align: center;
+  color: var(--ink-muted);
+  font-size: var(--fs-sm);
+  line-height: 1.7;
+}
+
+/* 右栏状态与警告 */
+.studio-status {
+  margin: 0 0 var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+.studio-warn {
+  margin: 0 0 var(--space-2);
+  padding-left: 1.2em;
+  color: var(--error);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+.studio-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--ink-muted);
+  font-size: var(--fs-xs);
+  line-height: 1.7;
+}
+
+/* ------------------------------------------------------------------
+   图文正文：多栏分页
+   一栏 = 一页。浏览器在行与行之间断页，段落自然续排；
+   这里只补几条打断页/孤行规则，具体字号与颜色由 flow-theme 写成 inline style。
+   ------------------------------------------------------------------ */
+
+.card-flow h2,
+.card-flow h3,
+.card-flow h4 {
+  break-after: avoid;
+}
+
+.card-flow figure,
+.card-flow tr,
+.card-flow img {
+  break-inside: avoid;
+}
+
+.card-flow p {
+  orphans: 2;
+  widows: 2;
+}
+
+.card-flow pre {
+  break-inside: auto;
+}
+
+.card-flow figure {
+  margin: 0;
+}
+
+.card-flow thead {
+  display: table-header-group;
+}
+
 /* 翻页：三个控件一组，说明靠右，不抢主视觉 */
 .studio-pager {
   display: flex;
@@ -3451,14 +3510,6 @@ select {
   /* 极窄屏放不下「翻页 + 加卡 / 重新生成」时换行，不横向溢出 */
   flex-wrap: wrap;
   row-gap: var(--space-2);
-}
-
-/* 加卡 / 重新生成跟着翻页条走，不占一整条横向空间 */
-.studio-pager-actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-left: auto;
 }
 
 .pager-btn {
@@ -3623,19 +3674,6 @@ select {
   text-transform: uppercase;
 }
 
-/* 「排版 + 同步到全部卡片」同一行：标题和开关各占一端 */
-.studio-group-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.studio-group-head .studio-group-title {
-  margin-bottom: 0;
-}
-
 .studio-seg {
   width: 100%;
 }
@@ -3666,72 +3704,6 @@ select {
 .check-inline input {
   margin: 0;
   accent-color: var(--studio-brand);
-}
-
-/* 数据卡的指标行：数字窄、说明宽，删掉时按钮不跳行 */
-.stat-rows {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-}
-
-.stat-row {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.stat-row .stat-value {
-  width: 78px;
-  flex-shrink: 0;
-  font-family: var(--font-mono);
-}
-
-.stat-row .icon-btn {
-  width: 26px;
-  height: 26px;
-  font-size: var(--fs-lg);
-  flex-shrink: 0;
-}
-
-
-/* ---------- 「加一张卡」下拉 ---------- */
-
-.add-wrap {
-  position: relative;
-}
-
-.add-menu {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  z-index: 20;
-  min-width: 96px;
-  padding: var(--space-1);
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--sh-2);
-  display: flex;
-  flex-direction: column;
-  animation: slide-down var(--dur) var(--ease-out) both;
-}
-
-.add-menu button {
-  text-align: left;
-  padding: var(--space-2) var(--space-2);
-  font-size: var(--fs-sm);
-  color: var(--ink-soft);
-  border-radius: var(--radius-sm);
-  transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
-}
-
-@media (hover: hover) {
-  .add-menu button:hover {
-    background: var(--panel-soft);
-    color: var(--ink);
-  }
 }
 
 /* ---------- 主题小色块 ---------- */

@@ -274,7 +274,7 @@ export function PlatformNav({
 
       {showCards ? (
         <NavGroup
-          label="配图"
+          label="图文"
           count={1}
           collapsed={collapsed.has('cards')}
           onToggle={() => toggle('cards')}

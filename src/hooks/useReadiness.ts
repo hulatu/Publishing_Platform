@@ -103,8 +103,8 @@ export function useReadiness(opts: Options): Readiness {
     } else {
       list.push({
         id: 'body',
-        label: '配图卡片',
-        summary: '卡片工坊已就绪 · 导出前确认文字',
+        label: '图文',
+        summary: '全文分页已就绪 · 导出前确认内容',
         tone: 'ok',
       })
     }
@@ -115,7 +115,7 @@ export function useReadiness(opts: Options): Readiness {
       label: '合规检查',
       summary:
         kind === 'card'
-          ? '配图导出不走正文词表检查'
+          ? '图文导出不走正文词表检查'
           : !checkContent
             ? '生成正文或文案后再检查'
             : complianceHits.length === 0

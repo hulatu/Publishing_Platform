@@ -11,7 +11,7 @@ import type { RenderOutput } from '../renderers'
 
 export type ActionKind = 'convert' | 'rewrite' | 'card'
 
-/** 各平台的发布页；没有（比如配图卡片）就是 null */
+/** 各平台的发布页；没有（比如图文）就是 null */
 export interface PublishTarget {
   url: string
   note?: string
@@ -89,7 +89,7 @@ export function ActionBar(props: Props) {
       ) : null}
 
       {kind === 'card' ? (
-        <span className="muted actionbar-note">左侧选卡片、改文字、换配色，然后导出 PNG</span>
+        <span className="muted actionbar-note">正文按 Markdown 层级自动分页，换配色/字号后导出 PNG</span>
       ) : null}
 
       <div className="actionbar-spacer" />

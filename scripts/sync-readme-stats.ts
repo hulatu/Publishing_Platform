@@ -83,7 +83,7 @@ function render(s: Stats, oldSample: string | null): string {
     '',
     '| 项 | 当前值 |',
     '| --- | --- |',
-    `| 平台 | **${total}** 个：直接转换 ${s.convert} + AI 改写 ${s.rewrite}${s.cards ? '，另有配图卡片工坊' : ''} |`,
+    `| 平台 | **${total}** 个：直接转换 ${s.convert} + AI 改写 ${s.rewrite}${s.cards ? '，另有图文工坊' : ''} |`,
     `| 公众号主题 | **${s.themes}** 套 |`,
     `| 常见问题 | **${s.faq}** 条（[USAGE.md](USAGE.md)） |`,
     `| 回归样本 | ${sample} |`,
