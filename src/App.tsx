@@ -55,7 +55,7 @@ import { DEFAULT_SITE_NAME } from './cards/build'
 import { cardThemes } from './cards/themes'
 import { SAMPLE_ARTICLE } from './core/sample'
 
-import { splitFrontMatter } from './core/frontmatter'
+import { parseFrontMatter, splitFrontMatter } from './core/frontmatter'
 import { EditorPane, type EditorPaneHandle } from './components/EditorPane'
 import { MetaEditor } from './components/MetaEditor'
 import { ActionBar } from './components/ActionBar'
@@ -416,17 +416,36 @@ export default function App() {
 
     const timer = window.setTimeout(() => {
       try {
-        const parsed = mod.parseArticle({
-          source: sourcePrefix + bodyDraft,
-          fileName: fileName || 'untitled.md',
-        })
-        // 只换正文。meta 以左栏 / 原 front matter 为准 ——
-        // 编辑正文时不应把用户在「文章信息」里改过的标题冲回原值。
-        setDoc((prev) =>
-          prev
-            ? { ...prev, blocks: parsed.blocks, rawMd: bodyDraft, warnings: parsed.warnings }
-            : prev,
-        )
+        const fm = splitFrontMatter(bodyDraft)
+        const pastedWholeDoc = fm.found && Object.keys(parseFrontMatter(fm.raw).data).length > 0
+
+        if (pastedWholeDoc) {
+          // 用户把一整篇 Markdown（从 --- 到正文）贴回正文框 —— 通常是想换掉这篇文章。
+          // 按重新导入处理，连 meta 一起换；否则只更新正文块，标题 / 摘要还停在上一篇，
+          // 图文封面看起来就像「没重新加载」。
+          const parsed = mod.parseArticle({
+            source: bodyDraft,
+            fileName: fileName || 'untitled.md',
+          })
+          setDoc(parsed)
+          setSourceText(bodyDraft)
+          setSourcePrefix(bodyDraft.slice(0, bodyDraft.length - fm.body.length))
+          // 正文框回到「只放正文」的状态，和导入后一致。留着 front matter 的话，
+          // 下次改一个字又会把它整段当源文解析，冲掉左栏刚改的标题。
+          setBodyDraft(parsed.rawMd)
+        } else {
+          const parsed = mod.parseArticle({
+            source: sourcePrefix + bodyDraft,
+            fileName: fileName || 'untitled.md',
+          })
+          // 只换正文。meta 以左栏 / 原 front matter 为准 ——
+          // 编辑正文时不应把用户在「文章信息」里改过的标题冲回原值。
+          setDoc((prev) =>
+            prev
+              ? { ...prev, blocks: parsed.blocks, rawMd: bodyDraft, warnings: parsed.warnings }
+              : prev,
+          )
+        }
       } catch (e) {
         toast(`正文解析失败：${e instanceof Error ? e.message : String(e)}`, 'error')
       } finally {
@@ -796,8 +815,7 @@ export default function App() {
   const applyTitle = useCallback(
     (title: string) => {
       updateMeta({ title })
-      // 卡片不跟着变是刻意的：CardStudio 只在重新导入时重建，
-      // 否则每改一次元信息就把用户手工调过的卡片文字冲掉
+      // 图文卡片没有逐页手改，标题改了封面会跟着重排 —— 不用额外同步
     },
     [updateMeta],
   )
