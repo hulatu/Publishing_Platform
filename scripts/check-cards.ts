@@ -52,6 +52,9 @@ function htmlToText(html: string): string {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, ' ')
     .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    // 脚注引用渲染成可见的 <sup>[注n]</sup>，是生成标记、不是源文内容。
+    // 只连壳一起去掉，源文里真的写了 [注1] 的字面文字不受影响。
+    .replace(/<sup\b[^>]*>\s*\[注\d+\]\s*<\/sup>/gi, '')
     // 标签直接去掉而不是换成空格：链接/加粗会切开文本，
     // 换成空格会让「这里：<a>我的</a>」变成「这里： 我的」，片段比对就假失败
     .replace(/<[^>]+>/g, '')
