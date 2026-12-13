@@ -3,18 +3,23 @@
  *
  * 三段流水线的状态、并发 2、取消语义与异常兜底。这是唯一没有测试覆盖的付费逻辑：
  * 取消要还原上一版，被新任务顶掉不能误还原；撞 429 立刻退回串行。
+ *
+ * 状态迁移在 `ai/job-state.ts`（纯 reducer），并发/限流调度在 `ai/job-queue.ts`
+ * （纯队列），两者都有 Node 回归（scripts/check-aijobs.ts）。这里只留
+ * AbortController 的身份判断、网络调用和 UI 提示。
  */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useReducer, useRef } from 'react'
 import type { Doc } from '../core/ir'
 import type { ArticleSection } from '../core/sections'
-import { runDigest, runPlatform } from '../ai/pipeline'
-import { runMetaLab } from '../ai/meta-lab'
 import {
-  emptyAIState,
-  emptyDigestState,
-  emptyMetaLabState,
-  emptyPlatformStates,
+  initialAIJobsState,
+  aiJobsReducer,
+  type AIAdopted,
+  type AIJobsState,
+} from '../ai/job-state'
+import { runRewriteQueue } from '../ai/job-queue'
+import {
   isRewriteId,
   rewriteIds,
   type AIState,
@@ -36,12 +41,27 @@ interface Options {
   toast: Notify
 }
 
-/** 一次「接着上次继续」时整包恢复的东西 */
-export interface AIAdopted {
-  digest: DigestState
-  platformStates: PlatformAIStates
-  metaLab: MetaLabState
-  tone: RewriteTone
+/**
+ * 管线模块按需加载。
+ *
+ * 首屏只需要「能不能用 AI」和设置项；prompts / schemas / fallback / 流水线
+ * 加起来约 15 KB gzip，只有真的点「生成」才用得上。模块级缓存和 parse 一样，
+ * 整个会话只加载一次；离线时 import 失败会被 failJob 收成错误状态。
+ */
+type PipelineModule = typeof import('../ai/pipeline')
+type MetaLabModule = typeof import('../ai/meta-lab')
+
+let pipelinePromise: Promise<PipelineModule> | null = null
+let metaLabPromise: Promise<MetaLabModule> | null = null
+
+function loadPipeline(): Promise<PipelineModule> {
+  pipelinePromise ??= import('../ai/pipeline')
+  return pipelinePromise
+}
+
+function loadMetaLab(): Promise<MetaLabModule> {
+  metaLabPromise ??= import('../ai/meta-lab')
+  return metaLabPromise
 }
 
 export interface AIJobs {
@@ -69,21 +89,19 @@ export interface AIJobs {
 }
 
 export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
-  const [tone, setTone] = useState<RewriteTone>('original')
-  const [digest, setDigest] = useState<DigestState>(emptyDigestState)
-  const [platformStates, setPlatformStates] = useState<PlatformAIStates>(emptyPlatformStates())
-  const [metaLab, setMetaLab] = useState<MetaLabState>(emptyMetaLabState)
+  const [state, dispatch] = useReducer(aiJobsReducer, undefined, initialAIJobsState)
+  const { tone, digest, platformStates, metaLab } = state
 
   const abortRef = useRef<AbortController | null>(null)
 
   /**
    * 本帧的 AI 状态快照。
    *
-   * 中断时流水线返回的是「空状态」，直接 setState 会让用户按一下「停止」
+   * 中断时流水线返回的是「空状态」，直接落盘会让用户按一下「停止」
    * 就把已经花钱生成好的摘要 / 文案一起抹掉 —— 所以取消时要用它还原上一版。
    */
-  const aiSnapshot = useRef({ digest, platformStates, metaLab })
-  aiSnapshot.current = { digest, platformStates, metaLab }
+  const aiSnapshot = useRef<AIJobsState>(state)
+  aiSnapshot.current = state
 
   const startJob = useCallback(() => {
     abortRef.current?.abort()
@@ -111,21 +129,9 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
    */
   const failJob = useCallback(
     (err: unknown) => {
-      const msg = err instanceof Error ? err.message : String(err)
-      setDigest((p) => (p.status === 'running' ? { ...p, status: 'error', error: msg } : p))
-      setPlatformStates((prev) => {
-        let touched = false
-        const next = { ...prev }
-        for (const id of rewriteIds) {
-          if (next[id].status === 'running') {
-            next[id] = { ...next[id], status: 'error', error: msg }
-            touched = true
-          }
-        }
-        return touched ? next : prev
-      })
-      setMetaLab((p) => (p.status === 'running' ? { ...p, status: 'error', error: msg } : p))
-      toast(`生成失败：${msg}`, 'error')
+      const message = err instanceof Error ? err.message : String(err)
+      dispatch({ type: 'failure', message })
+      toast(`生成失败：${message}`, 'error')
     },
     [toast],
   )
@@ -138,18 +144,19 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
     async (controller: AbortController): Promise<DigestState | null> => {
       if (!doc) return null
       const prev = aiSnapshot.current.digest
-      setDigest({ ...emptyDigestState, status: 'running' })
+      dispatch({ type: 'digest:start' })
 
+      const { runDigest } = await loadPipeline()
       const out = await runDigest(doc, sections, tone, controller.signal, {
-        onStream: (text) => setDigest((p) => ({ ...p, status: 'running', streaming: text })),
+        onStream: (text) => dispatch({ type: 'digest:stream', text }),
       })
 
       if (controller.signal.aborted) {
-        if (isUserAbort(controller)) setDigest(prev)
+        if (isUserAbort(controller)) dispatch({ type: 'digest:restore', state: prev })
         return null
       }
 
-      setDigest(out.state)
+      dispatch({ type: 'digest:finish', state: out.state })
       return out.state
     },
     [doc, sections, tone, isUserAbort],
@@ -163,10 +170,10 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
     }
     const controller = startJob()
     try {
-      const state = await runDigestStage(controller)
-      if (!state) return
-      if (state.error) {
-        toast(state.error, state.fallback ? 'info' : 'error')
+      const jobState = await runDigestStage(controller)
+      if (!jobState) return
+      if (jobState.error) {
+        toast(jobState.error, jobState.fallback ? 'info' : 'error')
       }
     } catch (err) {
       failJob(err)
@@ -177,20 +184,20 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
   const ensureDigest = useCallback(
     async (controller: AbortController): Promise<DigestSet | null> => {
       if (digest.digest) return digest.digest
-      const state = await runDigestStage(controller)
+      const jobState = await runDigestStage(controller)
       // 取消不是失败，别在这里再补一条「摘要生成失败」
       if (controller.signal.aborted) return null
-      if (!state?.digest) {
-        toast(state?.error ?? '摘要生成失败', 'error')
+      if (!jobState?.digest) {
+        toast(jobState?.error ?? '摘要生成失败', 'error')
         return null
       }
-      return state.digest
+      return jobState.digest
     },
     [digest.digest, runDigestStage, toast],
   )
 
-  const setOnePlatform = useCallback((id: RewriteId, state: AIState) => {
-    setPlatformStates((prev) => ({ ...prev, [id]: state }))
+  const setOnePlatform = useCallback((id: RewriteId, next: AIState) => {
+    dispatch({ type: 'platform:finish', id, state: next })
   }, [])
 
   /** Stage 2：单个平台。取消时把上一版文案放回去，并返回 null */
@@ -198,16 +205,16 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
     async (id: RewriteId, dg: DigestSet, controller: AbortController): Promise<AIState | null> => {
       if (!doc) return null
       const prev = aiSnapshot.current.platformStates[id]
-      setOnePlatform(id, { ...emptyAIState, status: 'running' })
+      dispatch({ type: 'platform:start', id })
 
+      const { runPlatform } = await loadPipeline()
       const out = await runPlatform(id, doc, dg, tone, controller.signal, {
-        onStream: (text) =>
-          setPlatformStates((p) => ({ ...p, [id]: { ...p[id], status: 'running', streaming: text } })),
+        onStream: (text) => dispatch({ type: 'platform:stream', id, text }),
       })
 
       if (controller.signal.aborted) {
         // 「重新生成」跑到一半点停止，上一版不该跟着消失
-        if (isUserAbort(controller)) setOnePlatform(id, prev)
+        if (isUserAbort(controller)) dispatch({ type: 'platform:restore', id, state: prev })
         return null
       }
 
@@ -225,10 +232,10 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
       const dg = await ensureDigest(controller)
       if (!dg) return
 
-      const state = await runOnePlatform(platform, dg, controller)
-      if (!state) return
-      if (state.error) toast(state.error, state.fallback ? 'info' : 'error')
-      else if (state.fallback) toast('已用本地组装生成（未调用大模型）')
+      const jobState = await runOnePlatform(platform, dg, controller)
+      if (!jobState) return
+      if (jobState.error) toast(jobState.error, jobState.fallback ? 'info' : 'error')
+      else if (jobState.fallback) toast('已用本地组装生成（未调用大模型）')
     } catch (err) {
       failJob(err)
     }
@@ -243,32 +250,13 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
       const dg = await ensureDigest(controller)
       if (!dg) return
 
-      // 并发 2。改写平台串行是 4 × 30s ≈ 2 分钟，并发能砍掉一半；
-      // 但不敢开满 —— 同一个 Key 同时打四个请求很容易撞限流。
-      // 一旦有人撞上 429，剩下的立刻退回串行，别把「限流」打成「封禁」。
-      const queue = [...rewriteIds]
-      let cursor = 0
-      let throttled = false
-
-      const worker = async () => {
-        for (;;) {
-          if (controller.signal.aborted || throttled) return
-          const i = cursor++
-          if (i >= queue.length) return
-          const st = await runOnePlatform(queue[i], dg, controller)
-          if (st?.error && /429|限流/.test(st.error)) throttled = true
-        }
-      }
-
-      await Promise.all([worker(), worker()])
-
-      // 撞了限流：把没跑的串行收尾
-      if (throttled && !controller.signal.aborted) {
-        while (cursor < queue.length) {
-          await runOnePlatform(queue[cursor++], dg, controller)
-          if (controller.signal.aborted) return
-        }
-      }
+      // 并发 2；撞上 429 后剩下的自动退回串行。调度细节见 ai/job-queue.ts。
+      await runRewriteQueue({
+        ids: rewriteIds,
+        run: (id) => runOnePlatform(id, dg, controller),
+        isThrottle: (st) => Boolean(st.error && /429|限流/.test(st.error)),
+        isAborted: () => controller.signal.aborted,
+      })
 
       if (controller.signal.aborted) return
     } catch (err) {
@@ -278,33 +266,27 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
 
   const cancelGenerate = useCallback(() => {
     abortRef.current?.abort()
-    setDigest((prev) => (prev.status === 'running' ? { ...prev, status: 'idle', streaming: '' } : prev))
-    setPlatformStates((prev) => {
-      const next = { ...prev }
-      for (const id of rewriteIds) {
-        if (next[id].status === 'running') next[id] = { ...next[id], status: 'idle', streaming: '' }
-      }
-      return next
-    })
+    dispatch({ type: 'cancel:generate' })
   }, [])
 
   const generateMetaLab = useCallback(async () => {
     if (!doc) return
     const controller = startJob()
     const prev = aiSnapshot.current.metaLab
-    setMetaLab({ ...emptyMetaLabState, status: 'running' })
+    dispatch({ type: 'meta:start' })
 
     try {
+      const { runMetaLab } = await loadMetaLab()
       const out = await runMetaLab(doc, digest.digest, sections, controller.signal, {
-        onStream: (text) => setMetaLab((p) => ({ ...p, status: 'running', streaming: text })),
+        onStream: (text) => dispatch({ type: 'meta:stream', text }),
       })
 
       if (controller.signal.aborted) {
-        if (isUserAbort(controller)) setMetaLab(prev)
+        if (isUserAbort(controller)) dispatch({ type: 'meta:restore', state: prev })
         return
       }
 
-      setMetaLab(out.state)
+      dispatch({ type: 'meta:finish', state: out.state })
       if (out.state.error) toast(out.state.error, out.state.fallback ? 'info' : 'error')
     } catch (err) {
       failJob(err)
@@ -313,37 +295,27 @@ export function useAIJobs({ doc, sections, platform, toast }: Options): AIJobs {
 
   const cancelMetaLab = useCallback(() => {
     abortRef.current?.abort()
-    setMetaLab((prev) => (prev.status === 'running' ? { ...prev, status: 'idle', streaming: '' } : prev))
+    dispatch({ type: 'cancel:meta' })
   }, [])
 
   const editSummary = useCallback((index: number, summary: string) => {
-    setDigest((prev) => {
-      if (!prev.digest) return prev
-      return {
-        ...prev,
-        digest: {
-          ...prev.digest,
-          sections: prev.digest.sections.map((s) => (s.index === index ? { ...s, summary } : s)),
-        },
-      }
-    })
+    dispatch({ type: 'digest:edit-summary', index, summary })
   }, [])
 
   const editOneLiner = useCallback((oneLiner: string) => {
-    setDigest((prev) => (prev.digest ? { ...prev, digest: { ...prev.digest, oneLiner } } : prev))
+    dispatch({ type: 'digest:edit-one-liner', oneLiner })
   }, [])
 
   const adopt = useCallback((next: AIAdopted) => {
-    setDigest(next.digest)
-    setPlatformStates(next.platformStates)
-    setMetaLab(next.metaLab)
-    setTone(next.tone)
+    dispatch({ type: 'adopt', next })
   }, [])
 
   const reset = useCallback(() => {
-    setDigest(emptyDigestState)
-    setPlatformStates(emptyPlatformStates())
-    setMetaLab(emptyMetaLabState)
+    dispatch({ type: 'reset' })
+  }, [])
+
+  const setTone = useCallback((next: RewriteTone) => {
+    dispatch({ type: 'tone', tone: next })
   }, [])
 
   // 关掉页面 / 卸载时把在跑的请求掐掉，别让它在后台继续烧 token

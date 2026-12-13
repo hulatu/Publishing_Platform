@@ -8,6 +8,9 @@ import { defineConfig, devices } from '@playwright/test'
  */
 export default defineConfig({
   testDir: './e2e',
+  // 生产构建冒烟走 playwright.prod.config.ts（vite preview + SW），
+  // 不能在本配置的 dev server 上跑：开发环境刻意不注册 SW。
+  testIgnore: /prod-smoke\.spec\.ts/,
   fullyParallel: false,
   workers: 1,
   retries: 0,

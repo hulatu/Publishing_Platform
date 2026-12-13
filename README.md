@@ -533,8 +533,8 @@ ai/微博-slug.md
 
 **📉 体积**
 
-jszip 和 html-to-image 改成动态 `import()` —— 只有点「导出」才用得上。实测首屏
-**约 153 KB gzip**（入口 71 + React 67 + CSS 16），`parse` 约 50 KB、`jszip` 约 30 KB（以 `npm run check:bundle` 为准）
+jszip、html-to-image 和 AI 管线都改成动态 `import()` —— 只有点「导出」/「生成」才用得上。实测首屏
+**约 137 KB gzip**（入口 55 + React 67 + CSS 14），`parse` 约 50 KB、`jszip` 约 30 KB（以 `npm run check:bundle` 为准）
 都只在真正用到时下载。`npm run check:bundle` 会守住：
 首屏 ≤ 180 KB、任一懒加载 chunk ≤ 60 KB、JS+CSS 总量 ≤ 512 KB。
 
@@ -568,7 +568,8 @@ Cloudflare 从 GitHub 仓库 `hulatu/Publishing_Platform` 拉代码构建：
 
 GitHub 上的 `.github/workflows/ci.yml` **只做校验不做发布**：push 时跑 `npm run stats:check`、
 Hooks 规则（`npm run lint`）、`npm run check:fixtures`、`npm run build`、
-`npm run check:bundle`、`npm run test:e2e`（Playwright 浏览器冒烟），坏了在 GitHub 上直接看红叉，不用等 Cloudflare 构建失败才发现。
+`npm run check:bundle`、`npm run test:e2e`（Playwright 浏览器冒烟）、
+`npm run test:e2e:prod`（构建产物 + SW 预缓存），坏了在 GitHub 上直接看红叉，不用等 Cloudflare 构建失败才发现。
 
 > ⚠️ **两个 check 是并行的、互不影响**：Cloudflare Pages 自己拉代码跑 `npm run build`（部署），
 > GitHub Actions 跑回归（校验）。所以**可能出现「Actions 红叉但网站照常更新」** ——
@@ -649,7 +650,11 @@ src/
     schemas.ts   JSON 提取、校验、修复
     pipeline.ts  摘要 / 平台两条流水线，带重试与降级
     fallback.ts  无 Key 时的本地抽取
-    provider.ts  服务商适配（BYOK / 云服务）
+    settings.ts  服务商预设与 BYOK 存取（启动路径）
+    transport.ts 流式请求 / 超时 / 重试 / 云 SDK（按需加载）
+    provider.ts  选择当前 provider（惰性壳，complete 才拉 transport）
+    job-state.ts 付费任务的状态迁移（纯 reducer）
+    job-queue.ts 并发 2 与 429 退回串行（纯队列）
   cards/       全文图文分页（IR → 多栏 HTML → PNG，3:4）
   cloud/       云服务与外部接口客户端
   components/  界面
@@ -736,6 +741,7 @@ npm run build           # 类型检查 + 生产构建到 dist/
 npm run check:bundle    # 构建后检查体积预算（首屏 / 单个懒加载 chunk / 总量）
 npx playwright install chromium  # 首次跑浏览器冒烟前装一次
 npm run test:e2e        # Playwright：导入 → 复制 → 文末 6 条 → 导出 zip；多标签冲突
+npm run test:e2e:prod   # 同上，但跑在构建产物上（vite preview + SW 预缓存）
 npm run preview         # 预览构建产物
 ```
 
@@ -769,7 +775,8 @@ CI 里没有那个目录，只能读仓库自带的 fixtures。
 - 草稿箱上限 20 篇，超了淘汰最旧的。localStorage 只有 5MB，一篇带 AI 文案的草稿约 30–60KB
 - 本地备份默认不含 API Key；换机要 Key 时在设置里勾选「包含 API Key」，文件别分享
 - 复盘数据全部手填：各平台没有一家给个人号开数据接口，自动抓就得写爬虫
-- 离线只能打开界面和草稿箱；懒加载的 jszip 不在预缓存里，断网点「导出」会失败
+- 离线只能打开界面和草稿箱；jszip 已在构建时注入 SW 预缓存，但平台渲染器、html-to-image
+  这些懒加载 chunk 不保证都在，第一次断网导出仍可能失败
 - 隐藏平台只影响侧栏显示，批量生成仍会跑全部改写平台
 
 ---

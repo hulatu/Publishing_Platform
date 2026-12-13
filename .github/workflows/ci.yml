@@ -64,3 +64,7 @@ jobs:
 
       - name: 浏览器冒烟
         run: npm run test:e2e
+
+      - name: 浏览器冒烟（生产构建）
+        # dev server 能跑不等于 dist 能跑：base、哈希资源、SW 预缓存只在构建产物里成立
+        run: npm run test:e2e:prod

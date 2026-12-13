@@ -18,7 +18,8 @@ import {
   type PromptBuildResult,
 } from './prompts'
 import { parseAIJson, parseDigestJson, repairDigest, repairSet, validateDigest, validatePlatform } from './schemas'
-import { completeWithRetry, describeAIError, resolveProvider, type AIProvider } from './provider'
+import { completeWithRetry, describeAIError } from './transport'
+import { resolveProvider, type AIProvider } from './provider'
 import { buildPlatformFromDigest, fillMissingDigest, localDigest } from './fallback'
 import {
   addUsage,

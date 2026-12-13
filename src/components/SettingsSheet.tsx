@@ -12,18 +12,15 @@ import {
   byokConfigured,
   clearByok,
   emptyByok,
-  fetchCloudModels,
   loadByok,
-  loadCloudModel,
   loadRememberKey,
-  pingByok,
   presetById,
   saveByok,
-  saveCloudModel,
   saveRememberKey,
   type ByokSettings,
-  type PingResult,
-} from '../ai/provider'
+} from '../ai/settings'
+import { fetchCloudModels, loadCloudModel, saveCloudModel } from '../ai/provider'
+import { pingByok, type PingResult } from '../ai/transport'
 import { backupFileName, backupText, collectBackup, describeBackup, previewBackup, restoreBackup } from '../core/backup'
 import { downloadText } from '../core/copy'
 import { loadUnsplashKey, saveUnsplashKey } from '../core/unsplash'

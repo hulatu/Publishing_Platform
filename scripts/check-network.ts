@@ -7,7 +7,7 @@
 
 import { ok, report } from './harness'
 import type { AIProvider, CompleteResult } from '../src/ai/provider'
-import { AITimeoutError, completeWithRetry, describeAIError, isRetryableAIError } from '../src/ai/provider'
+import { AITimeoutError, completeWithRetry, describeAIError, isRetryableAIError } from '../src/ai/transport'
 import { mapLimit } from '../src/core/async'
 import { formatElapsed } from '../src/core/time'
 

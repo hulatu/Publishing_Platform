@@ -15,6 +15,7 @@
     "stats": "esbuild scripts/sync-readme-stats.ts --bundle --platform=node --format=esm --outfile=.tmp/sync-readme-stats.mjs --log-level=warning && node .tmp/sync-readme-stats.mjs",
     "stats:check": "esbuild scripts/sync-readme-stats.ts --bundle --platform=node --format=esm --outfile=.tmp/sync-readme-stats.mjs --log-level=warning && node .tmp/sync-readme-stats.mjs --check",
     "test:e2e": "playwright test",
+    "test:e2e:prod": "playwright test -c playwright.prod.config.ts",
     "icons": "bash scripts/build-icons.sh"
   },
   "dependencies": {

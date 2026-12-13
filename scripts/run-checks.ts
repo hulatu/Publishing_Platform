@@ -32,6 +32,7 @@ const CHECKS = [
   'drafts',
   'review',
   'network',
+  'aijobs',
   'imgproxy',
   'imgaudit',
   'imgexport',
